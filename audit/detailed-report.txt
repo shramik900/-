@@ -1,0 +1,96 @@
+=== ZIP INTEGRITY ===
+Archive:  znanie3d-android-v1-5-5-interactive.zip
+    testing: znanie3d-android/        OK
+    testing: znanie3d-android/gradle.properties   OK
+    testing: znanie3d-android/settings.gradle   OK
+    testing: znanie3d-android/app/    OK
+    testing: znanie3d-android/app/src/   OK
+    testing: znanie3d-android/app/src/main/   OK
+    testing: znanie3d-android/app/src/main/AndroidManifest.xml   OK
+    testing: znanie3d-android/app/src/main/java/   OK
+    testing: znanie3d-android/app/src/main/java/ru/   OK
+    testing: znanie3d-android/app/src/main/java/ru/znanie/   OK
+    testing: znanie3d-android/app/src/main/java/ru/znanie/next/   OK
+    testing: znanie3d-android/app/src/main/java/ru/znanie/next/MainActivity.java   OK
+    testing: znanie3d-android/app/src/main/assets/   OK
+    testing: znanie3d-android/app/src/main/assets/index.html   OK
+    testing: znanie3d-android/app/build.gradle   OK
+    testing: znanie3d-android/CHANGELOG_1_5_3.md   OK
+    testing: znanie3d-android/CONTENT_PLAN_1_5.md   OK
+    testing: znanie3d-android/README.md   OK
+    testing: znanie3d-android/CHANGELOG_1_5_4.md   OK
+    testing: znanie3d-android/CHANGELOG_1_5_5.md   OK
+    testing: znanie3d-android/REVIEW_133.md   OK
+    testing: znanie3d-android/build.gradle   OK
+    testing: znanie3d-android/CHANGELOG_1_5_2.md   OK
+No errors detected in compressed data of znanie3d-android-v1-5-5-interactive.zip.
+
+=== ARCHIVE CONTENTS ===
+Archive:  znanie3d-android-v1-5-5-interactive.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-11-28 22:25   znanie3d-android/
+       76  2026-11-28 20:53   znanie3d-android/gradle.properties
+      270  2026-11-28 20:53   znanie3d-android/settings.gradle
+        0  2026-11-28 22:08   znanie3d-android/app/
+        0  2026-11-28 22:08   znanie3d-android/app/src/
+        0  2026-11-28 22:08   znanie3d-android/app/src/main/
+     1184  2026-11-28 22:10   znanie3d-android/app/src/main/AndroidManifest.xml
+        0  2026-11-28 22:08   znanie3d-android/app/src/main/java/
+        0  2026-11-28 22:08   znanie3d-android/app/src/main/java/ru/
+        0  2026-11-28 22:08   znanie3d-android/app/src/main/java/ru/znanie/
+        0  2026-11-28 22:08   znanie3d-android/app/src/main/java/ru/znanie/next/
+     7937  2026-11-28 22:09   znanie3d-android/app/src/main/java/ru/znanie/next/MainActivity.java
+        0  2026-11-28 22:08   znanie3d-android/app/src/main/assets/
+   139665  2026-11-28 22:25   znanie3d-android/app/src/main/assets/index.html
+      258  2026-11-28 22:25   znanie3d-android/app/build.gradle
+     3290  2026-11-28 22:09   znanie3d-android/CHANGELOG_1_5_3.md
+     3262  2026-11-28 21:32   znanie3d-android/CONTENT_PLAN_1_5.md
+    13359  2026-11-28 22:25   znanie3d-android/README.md
+     1381  2026-11-28 22:22   znanie3d-android/CHANGELOG_1_5_4.md
+     1397  2026-11-28 22:25   znanie3d-android/CHANGELOG_1_5_5.md
+     3083  2026-11-28 21:29   znanie3d-android/REVIEW_133.md
+       73  2026-11-28 20:53   znanie3d-android/build.gradle
+     4391  2026-11-28 22:01   znanie3d-android/CHANGELOG_1_5_2.md
+---------                     -------
+   179626                     23 files
+
+=== EXTRACTING ===
+
+=== SOURCE FILES ===
+extracted/znanie3d-android/CHANGELOG_1_5_2.md
+extracted/znanie3d-android/CHANGELOG_1_5_3.md
+extracted/znanie3d-android/CHANGELOG_1_5_4.md
+extracted/znanie3d-android/CHANGELOG_1_5_5.md
+extracted/znanie3d-android/CONTENT_PLAN_1_5.md
+extracted/znanie3d-android/README.md
+extracted/znanie3d-android/REVIEW_133.md
+extracted/znanie3d-android/app/build.gradle
+extracted/znanie3d-android/app/src/main/AndroidManifest.xml
+extracted/znanie3d-android/app/src/main/assets/index.html
+extracted/znanie3d-android/app/src/main/java/ru/znanie/next/MainActivity.java
+extracted/znanie3d-android/build.gradle
+extracted/znanie3d-android/gradle.properties
+extracted/znanie3d-android/settings.gradle
+
+=== ANDROID BUILD FILES ===
+extracted/znanie3d-android/settings.gradle
+extracted/znanie3d-android/app/src/main/AndroidManifest.xml
+extracted/znanie3d-android/app/build.gradle
+extracted/znanie3d-android/build.gradle
+
+=== FILE TYPES ===
+extracted/znanie3d-android/gradle.properties: ASCII text
+extracted/znanie3d-android/settings.gradle: ASCII text
+extracted/znanie3d-android/app/src/main/AndroidManifest.xml: UTF-8 text
+extracted/znanie3d-android/app/src/main/java/ru/znanie/next/MainActivity.java: UTF-8 text
+extracted/znanie3d-android/app/src/main/assets/index.html: UTF-8 text
+extracted/znanie3d-android/app/build.gradle: ASCII text
+extracted/znanie3d-android/CHANGELOG_1_5_3.md: UTF-8 text
+extracted/znanie3d-android/CONTENT_PLAN_1_5.md: UTF-8 text
+extracted/znanie3d-android/README.md: data
+extracted/znanie3d-android/CHANGELOG_1_5_4.md: UTF-8 text
+extracted/znanie3d-android/CHANGELOG_1_5_5.md: UTF-8 text
+extracted/znanie3d-android/REVIEW_133.md: UTF-8 text
+extracted/znanie3d-android/build.gradle: ASCII text
+extracted/znanie3d-android/CHANGELOG_1_5_2.md: data
