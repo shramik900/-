@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ru.znanie.next'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'ru.znanie.next'
+        minSdk 23
+        targetSdk 35
+        versionCode 6
+        versionName '1.5.5'
+    }
+}
