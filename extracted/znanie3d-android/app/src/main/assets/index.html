@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10172f"><title>Знание 3D</title>
+<style>
+:root{--bg:#10172f;--panel:#1b2850;--panel2:#243563;--gold:#ffd166;--cyan:#5eead4;--pink:#ff7eb6;--text:#f7f8ff;--muted:#b8c5e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#263d78 0,#10172f 45%,#0b1023 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:18px 18px 12px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;font-size:20px;letter-spacing:.2px}.brand span{color:var(--gold)}.wallet{background:#26365f;border:1px solid #536a9f;padding:8px 12px;border-radius:18px;font-weight:800;color:var(--gold)}
+main{padding:8px 16px 100px;max-width:760px;margin:auto}.hero{background:linear-gradient(135deg,#4059a8,#7146a8 60%,#b14b8a);border:1px solid #8295da;border-radius:26px;padding:20px;box-shadow:0 12px 30px #0005;position:relative;overflow:hidden}.hero:after{content:'🚀';position:absolute;right:14px;top:15px;font-size:64px;filter:drop-shadow(0 8px 6px #0005)}.eyebrow{font-size:12px;color:#e5eaff;font-weight:800;text-transform:uppercase;letter-spacing:1px}.hero h1{font-size:25px;line-height:1.12;margin:8px 80px 8px 0}.hero p{margin:0;color:#e4e9ff;font-size:13px;max-width:78%}.progress{height:9px;background:#ffffff35;border-radius:20px;margin-top:18px;overflow:hidden}.progress i{display:block;width:35%;height:100%;background:var(--gold);border-radius:20px}.section-title{font-size:18px;font-weight:900;margin:22px 2px 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile{border:1px solid #52699e;background:linear-gradient(145deg,#293d70,#1a2850);border-radius:20px;padding:15px;min-height:120px;box-shadow:0 7px 15px #0003;cursor:pointer;transition:transform .12s}.tile:active{transform:scale(.97)}.tile .emoji{font-size:30px}.tile b{display:block;margin-top:8px;font-size:14px}.tile small{color:var(--muted);font-size:11px}.tile.wide{grid-column:span 2;min-height:90px;display:flex;align-items:center;gap:14px}.tile.wide b{margin:0}.tag{display:inline-block;background:#ffffff20;border-radius:20px;padding:5px 9px;font-size:10px;color:#e9edff;margin-top:8px}
+.olymp-catalog{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0 18px}.olymp-card{width:100%;text-align:left;color:#fff;border:1px solid #ffffff55;border-radius:25px;padding:17px 16px;margin:0;min-height:116px;box-shadow:0 8px 18px #0004;cursor:pointer}.olymp-card:active{transform:scale(.985)}.olymp-card b{display:block;font-size:16px;line-height:1.25;margin:0 0 8px}.olymp-card .olymp-grade-tag{display:inline-block;background:#07152d88;color:#ffe58a;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;margin-bottom:6px}.olymp-card .olymp-desc{font-size:13px;color:#e3eaff;line-height:1.3}.olymp-detail{border:2px solid #f4a51c;border-radius:23px;padding:15px;margin:12px 0 18px;background:#0c1530}.olymp-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.olymp-detail-head h3{margin:0 0 4px;font-size:19px}.olymp-subject{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #34466f}.olymp-subject .emoji{font-size:27px}.olymp-subject .subject-info{min-width:0;flex:1}.olymp-subject .subject-info b{display:block}.olymp-subject .subject-info small{color:var(--muted)}.olymp-subject button{flex-shrink:0}@media(min-width:650px){.olymp-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}\nnav{position:fixed;bottom:0;left:0;right:0;background:#111a35ee;backdrop-filter:blur(14px);border-top:1px solid #34466f;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}nav button{flex:1;min-width:0;background:none;border:0;color:#b8c5e8;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:5px 2px;white-space:nowrap}nav button strong{display:block;line-height:1.2}nav button strong{font-size:20px}nav button.active{color:var(--gold)}
+.screen{display:none}.screen.active{display:block}.back{border:0;background:#2b3d6c;color:white;border-radius:13px;padding:10px 14px;font-weight:800;margin:8px 0 14px}.card{background:#1b2850;border:1px solid #42598c;border-radius:20px;padding:17px;margin:10px 0}.subject{display:flex;align-items:center;gap:12px}.subject .emoji{font-size:28px}.subject button{margin-left:auto}.primary,.secondary{border:0;border-radius:14px;padding:12px 16px;font-weight:900;background:linear-gradient(135deg,#ffd166,#ffad4d);color:#32234a}.secondary{background:#334a7e;color:white}.choice{display:block;width:100%;text-align:left;background:#293b69;border:1px solid #50699e;color:white;padding:14px;border-radius:14px;margin:9px 0;font-weight:700}.choice.correct{background:#12664f;border-color:#42d6a4}.choice.wrong{background:#813d5c;border-color:#ff8bb7}.muted{color:var(--muted);font-size:13px}.statrow{display:flex;gap:9px}.stat{flex:1;background:#26375f;border-radius:15px;padding:12px;text-align:center}.stat b{display:block;font-size:21px;color:var(--gold)}input,textarea,select{width:100%;background:#101a37;border:1px solid #50699e;color:white;border-radius:12px;padding:12px;font:inherit;margin:7px 0}textarea{min-height:90px}.listitem{padding:12px 2px;border-bottom:1px solid #34466f}.empty{text-align:center;padding:25px;color:var(--muted)}
+
+.world-card{margin:0 0 12px;border:1px solid #6378b5;border-radius:23px;background:linear-gradient(120deg,#1d3265,#392e72 65%,#613c83);overflow:hidden;display:flex;align-items:center;min-height:145px;box-shadow:0 12px 25px #0004;cursor:pointer}
+.world-scene{width:43%;height:145px;position:relative;perspective:500px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#627de0 0,#344b91 45%,#202e61 100%)}
+.planet{position:absolute;border-radius:50%;box-shadow:inset -12px -10px 20px #1117,0 8px 18px #0004;transform:rotateX(58deg)}
+.planet-back{width:85px;height:85px;left:8px;top:24px;background:linear-gradient(135deg,#7ce8c5,#358b9b)}
+.planet-main{width:62px;height:62px;right:4px;top:62px;background:linear-gradient(135deg,#ffdc85,#e47d67)}
+.orbit{position:absolute;width:135px;height:55px;border:2px solid #ffffff80;border-radius:50%;left:-1px;top:48px;transform:rotate(-22deg)}
+.avatar{position:absolute;width:45px;height:54px;left:46%;top:35px;border-radius:48% 48% 42% 42%;background:linear-gradient(145deg,#fff,#9bb6ff 55%,#536fc2);border:3px solid #dce7ff;box-shadow:inset -7px -5px 8px #243a7c,0 9px 14px #0006;transform:rotate(-9deg);z-index:2}
+.visor{position:absolute;width:31px;height:19px;left:4px;top:13px;border-radius:12px;background:linear-gradient(135deg,#172d5a,#55d9e8);border:2px solid #b7f8ff}
+.badge-star{position:absolute;right:-9px;top:-11px;color:#ffe27a;text-shadow:0 2px 6px #000;font-size:17px}
+.island{position:absolute;background:linear-gradient(#70dcae,#2e947b);border-radius:50%;height:15px;transform:rotateX(60deg);box-shadow:0 8px 0 #236b6b}
+.island-one{width:75px;left:4px;bottom:3px}.island-two{width:54px;right:8px;bottom:15px}
+.world-copy{padding:14px;display:flex;flex-direction:column;gap:7px;flex:1}.world-copy b{font-size:17px}.world-copy span{font-size:11px;color:#d4defe;line-height:1.35}.world-copy em{font-style:normal;color:#ffdc76;font-size:10px;font-weight:900;letter-spacing:1px;margin-top:3px}
+.map3d{border:1px solid #52699e;border-radius:22px;overflow:hidden;background:#1a2850;box-shadow:0 12px 26px #0004}
+.map-sky{height:245px;position:relative;overflow:hidden;background:radial-gradient(circle at 48% 30%,#607ed2,#263e7c 55%,#17264e);perspective:650px}
+.map-planet{position:absolute;width:78px;height:78px;border-radius:50%;right:22px;top:18px;background:linear-gradient(140deg,#ffe39a,#df875d 65%,#8d4e78);box-shadow:inset -13px -10px 18px #3a245777,0 8px 20px #10172f88}
+.star{position:absolute;color:#fff4b0;text-shadow:0 0 9px #fff;font-size:19px}.s1{left:12%;top:17%}.s2{left:70%;top:18%}.s3{left:83%;top:52%}
+.map-cloud{position:absolute;width:70px;height:22px;border-radius:50%;background:#c9e6ff55;filter:blur(2px)}.c1{left:7%;top:53%}.c2{right:12%;top:68%;transform:scale(.7)}
+.map-island{position:absolute;width:75%;height:105px;left:12%;bottom:18px;border-radius:48% 52% 43% 46%;background:linear-gradient(145deg,#8de0ad,#399a88 55%,#226b72);transform:rotateX(57deg) rotateZ(-8deg);box-shadow:inset -18px -10px 0 #1d5e6a,0 23px 0 #183d62,0 34px 20px #0007}
+.tree{position:absolute;transform:rotateX(-57deg);font-size:30px;filter:drop-shadow(0 5px 2px #164c4c)}.t1{left:18%;top:4px}.t2{right:22%;top:14px}.chest{position:absolute;left:48%;top:34px;font-size:25px;transform:rotateX(-57deg)}
+.path3d{position:absolute;width:55%;height:40px;left:23%;bottom:43px;border-top:4px dashed #ffe49a;border-radius:50%;transform:rotate(-12deg);opacity:.9}
+.map-hero{position:absolute;left:47%;bottom:83px;font-size:37px;filter:drop-shadow(0 7px 4px #17264e);transform:translateZ(35px)}
+.map-caption{padding:13px 15px;display:flex;justify-content:space-between;gap:8px;align-items:center}.map-caption span{font-size:10px;color:var(--muted)}
+.level-row{display:flex;align-items:center;gap:12px;background:#1b2850;border:1px solid #42598c;border-radius:17px;padding:12px;margin:9px 0}.level-row>div:nth-child(2){flex:1}.level-row b{display:block;font-size:13px}.level-row small{color:var(--muted);font-size:10px}.level-icon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-weight:1000;background:linear-gradient(145deg,#ffd166,#ff9e59);color:#32234a;box-shadow:0 4px 10px #0004}.level-icon.locked{background:#34466f;color:#aab8d9}.level-row button{padding:9px 11px;font-size:11px}.lock{font-size:20px}
+@media(min-width:600px){.world-card{max-width:620px}.world-scene{height:165px}.map-sky{height:290px}}
+
+.profile-strip{display:flex;align-items:center;gap:13px;padding:12px;margin:13px 0;background:linear-gradient(120deg,#1d2c54,#293d70)}
+.avatar-big{width:62px;height:62px;flex-shrink:0;border-radius:20px;display:grid;place-items:center;font-size:38px;background:linear-gradient(145deg,#8fe5ef,#5269b9);box-shadow:inset -7px -7px 12px #172b6555,0 6px 12px #0005;border:2px solid #c1eaff}
+.profile-info{flex:1;min-width:0}.profile-info b{display:block;font-size:14px}.profile-info small{color:var(--muted);font-size:11px}
+.profile-controls{display:flex;gap:7px;align-items:center;margin-top:7px}.profile-controls select{width:auto;flex:1;margin:0;padding:8px;font-size:12px}.profile-controls button{padding:8px 10px;font-size:11px}
+.reward-chest{text-align:center;background:linear-gradient(145deg,#49366e,#25365f)}.chest-emoji{font-size:66px;filter:drop-shadow(0 8px 8px #0006)}
+.achievement{display:flex;gap:12px;align-items:center;background:#1b2850;border:1px solid #42598c;border-radius:16px;padding:13px;margin:9px 0}.achievement .medal{font-size:30px}.achievement b{display:block;font-size:13px}.achievement small{color:var(--muted);font-size:11px}.achievement.locked{opacity:.55;filter:grayscale(.7)}
+
+.profile-strip{display:flex;align-items:center;gap:12px;padding:12px;margin:12px 0;background:linear-gradient(120deg,#1d2c54,#293d70);border:1px solid #52699e;border-radius:20px}
+.avatar-big{width:62px;height:62px;flex-shrink:0;border-radius:20px;display:grid;place-items:center;font-size:36px;background:linear-gradient(145deg,#8fe5ef,#5269b9);box-shadow:inset -7px -7px 12px #172b6555,0 6px 12px #0005;border:2px solid #c1eaff}
+.profile-info{flex:1;min-width:0}.profile-info b{display:block;font-size:14px}.profile-info small{color:var(--muted);font-size:11px}
+.profile-edit{padding:9px 11px;font-size:11px}.xp-track{height:6px;border-radius:8px;background:#ffffff25;margin-top:7px;overflow:hidden}.xp-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5eead4,#ffd166);border-radius:8px}
+.grade-card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1b2850;border:1px solid #42598c;border-radius:17px;padding:12px 14px;margin:10px 0 14px}.grade-card b{display:block;font-size:13px}.grade-card small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.grade-card select{width:112px;margin:0;padding:9px}
+.character-stage{text-align:center;background:radial-gradient(circle at 50% 30%,#425fa8,#1b2850 70%);border:1px solid #647cbb;border-radius:24px;padding:22px 15px;position:relative;overflow:hidden}.character-glow{position:absolute;width:170px;height:170px;border-radius:50%;background:#74dcff30;filter:blur(12px);left:calc(50% - 85px);top:10px}.character-stage #characterPreview{position:relative;font-size:94px;filter:drop-shadow(0 12px 8px #0007);animation:floatHero 2.8s ease-in-out infinite}.character-stage h2{font-size:18px;margin:12px 0 5px}.character-stage p{margin:0}.hero-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.hero-choices button{background:#293b69;border:1px solid #52699e;border-radius:16px;padding:12px 4px;color:#fff;font-size:28px}.hero-choices small{display:block;font-size:9px;color:#d4defe;margin-top:5px}
+.world-locations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.world-location{background:linear-gradient(145deg,#304a82,#1b2850);border:1px solid #536a9f;border-radius:17px;padding:12px;min-height:90px;cursor:pointer}.world-location span{font-size:25px;display:block}.world-location b{font-size:12px;display:block;margin-top:5px}.world-location small{font-size:9px;color:var(--muted)}
+.curriculum-card{background:#1b2850;border:1px solid #42598c;border-radius:16px;padding:13px;margin:9px 0}.curriculum-card b{display:block;margin-bottom:5px}.curriculum-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+@keyframes floatHero{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+.mission-card{margin-top:16px;background:linear-gradient(135deg,#263d70,#1d2851);border-color:#657db8}.mission-head{display:flex;justify-content:space-between;align-items:center}.mission-head span{font-weight:900;color:var(--gold)}.mission-card .progress{margin:10px 0}.mission-card button{width:100%}.mission-card button:disabled{opacity:.55}
+
+/* Family controls and messenger */
+.messenger-top{display:flex;align-items:center;gap:11px;padding:12px;background:#1b2850;border:1px solid #42598c;border-radius:18px}
+.chat-avatar{width:45px;height:45px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#79d8d0,#6177c7);font-size:25px}
+.chat-person{flex:1}.chat-person b{display:block;font-size:14px}.chat-person small{color:var(--muted);font-size:10px}.online-dot{display:inline-block;width:7px;height:7px;background:#5ee3a0;border-radius:50%;margin-right:4px}
+.message-counter{text-align:center;background:#2c416f;padding:6px 10px;border-radius:12px}.message-counter b{display:block;color:var(--gold);font-size:18px}.message-counter small{font-size:9px;color:var(--muted)}
+.chat-notice{font-size:10px;color:#c3d0f0;background:#ffffff0b;padding:9px 11px;border-radius:12px;margin:9px 0}
+.chat-messages{height:min(48vh,440px);min-height:220px;overflow-y:auto;padding:10px 4px;display:flex;flex-direction:column;gap:9px;background:#0e1834;border-radius:17px;border:1px solid #2d416e}
+.chat-empty{margin:auto;text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.chat-bubble{max-width:84%;padding:10px 12px;border-radius:16px;background:#263b68;align-self:flex-start;overflow-wrap:anywhere;box-shadow:0 3px 8px #0003}
+.chat-bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#405ba1,#5c4d99);border-bottom-right-radius:5px}
+.chat-bubble .bubble-meta{display:flex;justify-content:flex-end;gap:8px;color:#d4defe;font-size:9px;margin-top:5px}
+.chat-toolbar{display:flex;align-items:center;gap:6px;padding:8px;margin-top:9px;background:#1b2850;border:1px solid #42598c;border-radius:17px}
+.tool-btn,.send-btn{width:39px;height:39px;flex-shrink:0;border:0;border-radius:12px;background:#344b7d;color:white;font-size:18px}
+.chat-toolbar .chat-input{flex:1;min-width:0;margin:0;padding:10px;border-radius:12px}
+.send-btn{background:linear-gradient(135deg,#ffd166,#ffad4d);color:#32234a;font-weight:900}
+.media-preview{padding:9px;margin-top:8px;border:1px solid #52699e;border-radius:12px;background:#22345e;font-size:11px}
+.call-panel{margin-top:12px;padding:12px;border-radius:17px;background:#1b2850;border:1px solid #52699e}
+.call-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.call-panel video{width:100%;max-height:300px;background:#070b18;border-radius:12px;object-fit:cover}
+.tile-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.tile-toggle{display:flex;align-items:center;gap:8px;padding:10px;background:#26375f;border:1px solid #52699e;border-radius:12px;font-size:12px}
+.tile-toggle input{width:auto;margin:0;accent-color:#ffd166}
+nav button[hidden],.tile[hidden]{display:none!important}
+
+
+.scratchpad{margin:12px 0 16px;padding:10px 12px;border:1px dashed rgba(255,255,255,.28);border-radius:13px;background:rgba(255,255,255,.035)}
+.scratchpad summary{cursor:pointer;font-size:.92rem;font-weight:700;color:var(--gold)}
+.scratchpad textarea{width:100%;min-height:64px;margin-top:10px;resize:vertical}
+.draft-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px}
+.draft-actions small{margin-right:auto}
+.draft-actions button{padding:7px 10px;font-size:.78rem}
+.parent-mode-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin-bottom:14px;border:1px solid rgba(255,209,102,.4);border-radius:14px;background:var(--panel)}
+.parent-mode-bar span{font-size:.82rem;font-weight:700;color:var(--gold)}
+body.parent-locked nav{display:none!important}
+
+
+/* Интерактивная лаборатория 1.5.5 */
+.lab-panel{margin:14px 0;padding:16px;border:1px solid #5874b4;border-radius:22px;background:linear-gradient(145deg,#1d315d,#111c38);color:#f5f7ff}
+.lab-panel h3{margin:4px 0 8px}.lab-hint{color:#bdcbee;font-size:13px;line-height:1.45}.lab-options{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.lab-chip{border:1px solid #829bd1;background:#263e70;color:#fff;border-radius:15px;padding:12px 14px;font-weight:700;touch-action:manipulation}.lab-chip:active{transform:scale(.97)}.lab-chip.selected{outline:3px solid #ffd45a;background:#395b9b}.lab-drop{min-height:58px;border:2px dashed #91a8dc;border-radius:16px;padding:14px;margin:12px 0;text-align:center;color:#dbe5ff}.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.lab-bin{min-height:115px;border:1px solid #718cc6;background:#20365f;border-radius:16px;padding:10px}.lab-bin b{display:block;margin-bottom:8px}.lab-token{display:inline-block;margin:4px;padding:7px 9px;border-radius:10px;background:#38588e;font-size:13px}.lab-row{display:flex;align-items:center;gap:8px;margin:9px 0;padding:10px;border-radius:13px;background:#253b68}.lab-row button{margin-left:auto;padding:6px 10px}.lab-status{font-weight:700;margin:12px 0}.lab-actions{display:flex;gap:8px;flex-wrap:wrap}.lab-actions button{flex:1;min-width:120px}
+
+/* Исправленная нижняя навигация */
+nav{display:flex;align-items:stretch;justify-content:space-between;gap:2px;padding-left:6px;padding-right:6px}
+nav button{flex:1 1 0;min-width:0;margin:0;padding:5px 1px;justify-content:center;text-align:center;white-space:normal;line-height:1.15}
+nav button strong{display:block;line-height:1.2}
+
+/* Окно выбора олимпиады */
+.olymp-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+.olymp-modal-panel{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--card,#202638);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:18px;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.olymp-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.olymp-modal-head h3{margin:0 0 8px}
+.olymp-modal-close{flex:0 0 auto;font-size:20px;padding:6px 12px}
+.olymp-modal-subject{width:100%;margin:7px 0;text-align:left}
+body.olymp-modal-open{overflow:hidden}
+</style></head><body>
+<header><div class="brand">🌟 ЗНАНИЕ <span>3D</span></div><div class="wallet">🪙 <b id="coins">100</b></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="profile-strip">
+  <button class="avatar-big" id="avatarBig" onclick="show('character')" aria-label="Настроить персонажа">🧑‍🚀</button>
+  <div class="profile-info"><b>Юный исследователь</b><small>Уровень <span id="profileLevel">1</span> · <span id="profileXp">0 XP</span></small><div class="xp-track"><i id="xpbar"></i></div></div>
+  <button class="secondary profile-edit" onclick="show('character')">Герой</button>
+ </div>
+ <div class="grade-card">
+  <div><b>🎓 Мой класс</b><small>Подбираем задания по школьной ступени</small></div>
+  <select id="gradeSelect" onchange="changeGrade(this.value)">
+   <option value="1">1 класс</option><option value="2">2 класс</option><option value="3">3 класс</option><option value="4">4 класс</option><option value="5">5 класс</option><option value="6">6 класс</option><option value="7">7 класс</option><option value="8">8 класс</option><option value="9">9 класс</option><option value="10">10 класс</option><option value="11">11 класс</option>
+  </select>
+ </div>
+ <div class="hero"><div class="eyebrow">Твоя учебная вселенная</div><h1>Каждый день — новый уровень!</h1><p>Учись, открывай миры знаний и собирай награды.</p><div class="progress"><i id="dailybar"></i></div><div class="tag">✨ Урок дня · 5 вопросов</div></div>
+ <div class="section-title">Выбери приключение</div>
+ <div class="grid">
+  <div class="tile" data-feature="subjects" onclick="show('subjects')"><div class="emoji">📚</div><b>Предметы</b><small>Школьная программа</small></div>
+  <div class="tile" data-feature="daily" onclick="startDaily()"><div class="emoji">⭐</div><b>Урок дня</b><small>Короткий челлендж</small></div>
+  <div class="tile" data-feature="olymp" onclick="show('olymp')"><div class="emoji">🏆</div><b>Олимпиады</b><small>Проверь себя</small></div>
+  <div class="tile" data-feature="notebook" onclick="show('notebook')"><div class="emoji">📒</div><b>Моя тетрадь</b><small>Заметки и ошибки</small></div>
+  <div class="tile" data-feature="rewards" onclick="show('rewards')"><div class="emoji">🎁</div><b>Сундук наград</b><small>Монеты и достижения</small></div>
+  <div class="tile" data-feature="character" onclick="show('character')"><div class="emoji">🧑‍🚀</div><b>Мой герой</b><small>Выбери персонажа</small></div>
+  <div class="tile wide" data-feature="parent" onclick="show('parent')"><div class="emoji">👨‍👩‍👧</div><div><b>Родительский кабинет</b><small>Прогресс, цели и настройки семьи</small></div></div>
+ </div>
+ <div class="card mission-card"><div class="mission-head"><b>🎯 Ежедневная миссия</b><span id="missionStatus">0/5</span></div><p class="muted">Ответь на 5 вопросов сегодня и забери бонус 30 монет.</p><div class="progress"><i id="missionbar"></i></div><button id="missionClaim" class="secondary" onclick="claimDailyReward()" disabled>Награда за 5 ответов</button></div>
+ <div class="section-title">Твой прогресс</div><div class="statrow"><div class="stat"><b id="done">0</b><small>ответов</small></div><div class="stat"><b id="streak">1 🔥</b><small>серия дней</small></div><div class="stat"><b id="level">1</b><small>уровень</small></div></div>
+</section>
+<section id="character" class="screen">
+ <button class="back" onclick="show('home')">← На главную</button>
+ <div class="section-title">🧑‍🚀 Мой герой</div>
+ <div class="character-stage"><div class="character-glow"></div><div id="characterPreview">🧑‍🚀</div><h2>Выбери своего исследователя</h2><p class="muted">Персонаж будет сопровождать тебя в путешествии по учебным мирам.</p></div>
+ <div class="section-title">Коллекция героев</div>
+ <div class="hero-choices">
+  <button onclick="setHero('🧑‍🚀')">🧑‍🚀<small>Космонавт</small></button><button onclick="setHero('👩‍🚀')">👩‍🚀<small>Космонавтка</small></button>
+  <button onclick="setHero('🧙')">🧙<small>Маг знаний</small></button><button onclick="setHero('🦸')">🦸<small>Супергерой</small></button>
+  <button onclick="setHero('🧝')">🧝<small>Эльф</small></button><button onclick="setHero('🤖')">🤖<small>Робот</small></button>
+  <button onclick="setHero('🐱')">🐱<small>Кот</small></button><button onclick="setHero('🦊')">🦊<small>Лис</small></button>
+ </div>
+ <div class="card"><b>✨ Как открывать новых героев?</b><p class="muted">В этой версии доступны стартовые персонажи. Дополнительные костюмы и предметы экипировки добавим в игровую лавку.</p></div>
+</section>
+<section id="curriculum" class="screen">
+ <button class="back" onclick="show('subjects')">← К предметам</button>
+ <div class="section-title">📘 Учебная программа</div><div id="curriculumContent"></div>
+</section>
+<section id="world" class="screen">
+ <button class="back" onclick="show('home')">← На главную</button>
+ <div class="section-title">🪐 Остров знаний · <span id="worldGrade">5</span> класс</div>
+ <p class="muted">Твой путь исследователя. Локации и испытания меняются в зависимости от выбранного класса.</p>
+ <div id="worldLocations" class="world-locations"></div>
+ <div class="map3d">
+  <div class="map-sky"><span class="star s1">✦</span><span class="star s2">✧</span><span class="star s3">✦</span>
+   <div class="map-planet"></div><div class="map-cloud c1"></div><div class="map-cloud c2"></div>
+   <div class="map-island"><div class="tree t1">🌳</div><div class="tree t2">🌲</div><div class="chest">🎁</div></div>
+   <div class="path3d"></div><div class="map-hero">🧑‍🚀</div>
+  </div>
+  <div class="map-caption"><b>Зелёный архипелаг</b><span>Первый регион · 3 испытания</span></div>
+ </div>
+ <div class="section-title">Уровни региона</div>
+ <div class="level-row"><div class="level-icon unlocked">1</div><div><b>Первые шаги</b><small>Знакомство с миром знаний</small></div><button class="primary" onclick="startDaily()">Играть</button></div>
+ <div class="level-row"><div class="level-icon unlocked">2</div><div><b>Лаборатория чисел</b><small>Логика и математика</small></div><button class="secondary" onclick="startQuiz('math','Лаборатория чисел')">Играть</button></div>
+ <div class="level-row"><div class="level-icon locked">3</div><div><b>Лес открытий</b><small>Откроется после 5 ответов</small></div><span class="lock">🔒</span></div>
+</section>
+<section id="subjects" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">📚 Учебные миры</div><p class="muted">Предметы и задания для выбранного класса.</p><button class="secondary" onclick="show('curriculum')">📘 Темы моей программы</button> <button class="secondary" onclick="show('glossary')">📚 Словарь терминов</button><div id="subjectlist"></div></section>
+<section id="rewards" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🎁 Сундук исследователя</div><div class="card reward-chest"><div class="chest-emoji">🧰</div><h2>Твои достижения</h2><p class="muted">Монеты начисляются за правильные ответы. Продолжай учиться, чтобы открыть новые награды.</p><div class="statrow"><div class="stat"><b id="rewardCoins">100</b><small>монет</small></div><div class="stat"><b id="rewardAnswers">0</b><small>ответов</small></div><div class="stat"><b id="rewardLevel">1</b><small>уровень</small></div></div></div><div id="badges"></div></section>
+<section id="quiz" class="screen"><button class="back" onclick="show('subjects')">← Предметы</button><div class="card"><div class="muted" id="quizmeta">Тренировка</div><h2 id="question">Вопрос</h2><button class="secondary" type="button" onclick="speakCurrentQuestion()">🔊 Прочитать вопрос</button><button class="primary" type="button" onclick="startInteractiveLab()">🎮 Интерактивная лаборатория</button><div id="interactiveLab" style="display:none"></div><details class="scratchpad"><summary>✏️ Маленький черновик</summary><textarea id="questionDraft" rows="3" placeholder="Черновые вычисления, формулы или мысли…" oninput="saveQuestionDraft()"></textarea><div class="draft-actions"><small id="draftStatus" class="muted">Сохраняется автоматически</small><button class="secondary" type="button" onclick="clearQuestionDraft()">Очистить</button><button class="secondary" type="button" onclick="copyDraftToNotebook()">В тетрадь</button></div></details><div id="answers"></div><p id="feedback" class="muted"></p><button id="next" class="primary" style="display:none" onclick="nextQuestion()">Дальше →</button></div></section>
+<section id="olymp" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🏆 Олимпиады · <span id="olympGrade">5</span> класс</div><p class="muted">Выбери олимпиаду. Внутри откроются только те предметы, которые проводятся в ней и доступны для выбранного класса.</p><div id="olympCatalog" class="olymp-catalog"></div><div id="olympSubjects"></div><div class="card"><h3>⚡ Блиц-турнир</h3><p class="muted">Пять быстрых вопросов на скорость и точность.</p><button class="secondary" onclick="startDaily()">Начать блиц</button></div><div class="card"><h3 id="examTitle">📝 Подготовка к экзаменам</h3><p id="examDescription" class="muted">Подбор тренировочного режима по классу.</p><button class="primary" onclick="startExam()">Начать подготовку</button></div></section>
+<section id="glossary" class="screen"><button class="back" onclick="show('subjects')">← К предметам</button><div class="section-title">📚 Словарь терминов</div><p class="muted">Краткие определения для повторения. Термины соответствуют учебным темам тренажёра.</p><input id="glossarySearch" placeholder="Найти термин…" oninput="renderGlossary(this.value)"><div id="glossaryList"></div></section>
+<section id="notebook" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">📒 Моя тетрадь</div><div class="card"><p class="muted">Запиши важную мысль, формулу или ошибку, к которой хочешь вернуться.</p><textarea id="note" placeholder="Моя заметка..."></textarea><button class="primary" onclick="saveNote()">Сохранить заметку</button></div><div id="notes"></div></section>
+
+<section id="chat" class="screen">
+ <button class="back" onclick="show('home')">← На главную</button>
+ <div class="messenger-top"><div class="chat-avatar">👨‍👩‍👧</div>
+  <div class="chat-person"><b>Семейный чат</b><small><i class="online-dot"></i> Локальный чат на устройстве</small></div>
+  <div class="message-counter"><b id="messageCount">0</b><small>сообщ.</small></div>
+ </div>
+ <div class="chat-notice">Сообщения сохраняются на этом устройстве. Для переписки между разными телефонами понадобится защищённый сервер и семейные аккаунты.</div>
+ <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+ <div id="mediaPreview" class="media-preview" hidden></div>
+ <div class="chat-toolbar">
+  <button class="tool-btn" onclick="document.getElementById('chatFile').click()" title="Прикрепить файл">📎</button>
+  <button class="tool-btn" id="recordBtn" onclick="toggleVoiceRecord()" title="Записать аудио">🎙️</button>
+  <button class="tool-btn" onclick="startVideoPreview()" title="Видеозвонок">📹</button>
+  <input id="chatFile" type="file" hidden onchange="attachChatFile(this.files[0])" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"/>
+  <input id="chatInput" class="chat-input" type="text" placeholder="Сообщение..." maxlength="2000" onkeydown="if(event.key==='Enter')sendChatMessage()"/>
+  <button class="send-btn" onclick="sendChatMessage()" aria-label="Отправить">➤</button>
+ </div>
+ <div id="callPanel" class="call-panel" hidden>
+  <div class="call-head"><b>📹 Проверка камеры</b><button class="secondary" onclick="stopVideoPreview()">Закрыть</button></div>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <p class="muted">Это локальный предпросмотр камеры. Для настоящего видеозвонка между устройствами нужен сервер сигнализации/WebRTC.</p>
+ </div>
+</section>
+
+<section id="parent" class="screen"><div class="parent-mode-bar"><span>🔒 Родительский режим активен</span><button class="secondary" onclick="exitParentMode()">Выйти из родительского режима</button></div><div class="section-title">👨‍👩‍👧 Родительский кабинет</div><div class="muted">Доступ защищён локальным PIN-кодом.</div><div class="statrow"><div class="stat"><b id="pdone">0</b><small>ответов ребёнка</small></div><div class="stat"><b id="pcoins">100</b><small>монет</small></div></div><div class="card"><h3>🎯 Учебная цель</h3><p class="muted">Задайте небольшую ежедневную цель.</p><select id="goal"><option>10 минут в день</option><option>20 минут в день</option><option>30 минут в день</option><option>45 минут в день</option></select><button class="secondary" onclick="saveGoal()">Сохранить цель</button><p class="muted" id="goalstatus"></p></div>
+<div class="card"><h3>🎧 Голосовой учитель</h3><p class="muted">Включите чтение вопросов, вариантов и добрых объяснений. Доступные голоса зависят от речевых движков телефона.</p><label><input id="voiceEnabled" type="checkbox" checked> Читать вопросы и обратную связь вслух</label><p><label for="voiceLang">Язык голоса</label><select id="voiceLang"><option value="ru-RU">Русский</option><option value="tt-RU">Татарский (если поддерживается)</option><option value="en-US">Английский</option></select></p><p><label for="voiceChoice">Голос устройства</label><select id="voiceChoice"><option value="">Голос по умолчанию</option></select></p><p><label for="voiceRate">Скорость речи</label><select id="voiceRate"><option value="0.8">Медленно</option><option value="0.95" selected>Обычно</option><option value="1.1">Бодро</option></select></p><button class="secondary" onclick="loadDeviceVoices()">Обновить список голосов</button> <button class="secondary" onclick="saveVoiceSettings()">Сохранить голос</button> <button class="secondary" onclick="testTeacherVoice()">🔊 Проверить голос</button><p id="voiceStatus" class="muted"></p></div>
+<div class="card"><h3>🧩 Как ребёнок занимается</h3><p class="muted">Выберите продолжительность одной тренировки. Если в предмете пока мало вопросов, они будут повторяться в перемешанном порядке — приложение не будет придумывать несуществующие факты.</p><label for="sessionLength">Вопросов за занятие</label><select id="sessionLength"><option value="5">5 — короткая тренировка</option><option value="10">10 вопросов</option><option value="20" selected>20 вопросов</option><option value="50">50 вопросов</option><option value="100">100 вопросов</option></select><button class="secondary" onclick="saveLearningSettings()">Сохранить настройки занятий</button><p id="learningStatus" class="muted"></p></div><div class="card"><h3>📊 Последняя активность</h3><div id="activity" class="muted">Пока нет учебной активности.</div></div>
+<div class="card"><h3>🧩 Управление плитками ребёнка</h3>
+ <p class="muted">Выключенные разделы исчезнут с главного экрана ребёнка и из нижней навигации. Настройки хранятся на этом устройстве.</p>
+ <div id="tileControls" class="tile-controls"></div>
+ <button class="secondary" onclick="restoreChildTiles()">Включить все разделы</button><button class="secondary" onclick="changeParentPin()">Изменить PIN-код</button>
+</div>
+<div class="card"><h3>💬 Семейный чат</h3>
+ <div class="statrow"><div class="stat"><b id="parentMessageCount">0</b><small>сообщений</small></div>
+ <div class="stat"><b id="parentAttachmentCount">0</b><small>вложений</small></div></div>
+ <button class="primary" onclick="show('chat')">Открыть чат</button>
+</div>
+
+<p class="muted">Демо-режим: данные хранятся на этом устройстве. Семейная синхронизация и защищённые родительские аккаунты будут отдельным следующим этапом.</p></section>
+</main>
+<nav><button class="active" data-page="home" onclick="show('home')"><strong>🏠</strong>Главная</button><button data-page="world" onclick="show('world')"><strong>🪐</strong>Мир</button><button data-page="subjects" onclick="show('subjects')"><strong>📚</strong>Учёба</button><button data-page="olymp" onclick="show('olymp')"><strong>🏆</strong>Арена</button><button data-page="notebook" onclick="show('notebook')"><strong>📒</strong>Тетрадь</button><button data-page="rewards" onclick="show('rewards')"><strong>🎁</strong>Награды</button><button data-page="chat" onclick="show('chat')"><strong>💬</strong>Чат</button><button data-page="parent" onclick="show('parent')"><strong>👨‍👩‍👧</strong>Семья</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let coins=get('coins',100),done=get('done',0),notes=get('notes',[]),qi=0,current=[],currentSubject='math',lastSubject='Математика',xp=get('xp',0),grade=get('grade',5),hero=get('hero','🧑‍🚀'),dailyCount=get('dailyCount',0),dailyClaimed=get('dailyClaimed',false),dailyDate=get('dailyDate','');
+
+const subjects=[
+ ['math','Математика','🔢','Числа, вычисления, алгебра и геометрия'],
+ ['rus','Русский язык','🔤','Орфография, грамматика и развитие речи'],
+ ['lit','Литература','📖','Чтение, авторы, жанры и анализ текста'],
+ ['eng','Английский язык','🇬🇧','Лексика, грамматика и общение'],
+ ['sci','Окружающий мир / Естествознание','🌍','Природа, человек, Земля и Вселенная'],
+ ['hist','История','🏛️','История России и всеобщая история'],
+ ['geo','География','🧭','Материки, страны, карты и ресурсы'],
+ ['bio','Биология','🌿','Клетка, растения, животные и человек'],
+ ['phys','Физика','⚛️','Движение, силы, энергия и электричество'],
+ ['chem','Химия','🧪','Вещества, атомы и химические реакции'],
+ ['info','Информатика','💻','Информация, алгоритмы и программирование'],
+ ['soc','Обществознание','⚖️','Человек, общество, экономика и право'],
+ ['obzr','ОБЗР / Безопасность','🛟','Безопасность дома, на улице и в сети'],
+ ['tat','Татарский язык','🕌','Татар теле: сүзлек, авазлар, грамматика'],
+ ['tatlit','Татарская литература','📜','Татар әдәбияты: халык иҗаты, шагыйрьләр, әсәрләр']
+];
+// Учебные вопросы сгруппированы по ступеням: 1–4, 5–6, 7–8, 9–11.
+// Тематическая сетка взята из v35_textbooks.js, v45_real_grade_engine.js и v61_fgos_uchebnik.js.
+// Новые задания ниже — авторское расширение, а не дословная выгрузка из учебников.
+const QB={
+low:{
+math:[
+['Сколько будет 8 + 7?',['14','15','16','17'],'15','Складываем десятки и единицы: 8 + 7 = 15.'],
+['У Маши 3 коробки по 4 карандаша. Сколько карандашей?',['7','10','12','14'],'12','Это умножение: 3 × 4 = 12.']],
+rus:[
+['В каком слове все согласные твёрдые?',['мир','мак','лес','щука'],'мак','В слове «мак» согласные М и К твёрдые.'],
+['Какое слово отвечает на вопрос «что делает?»',['зелёный','бежит','быстрый','книга'],'бежит','Глагол обозначает действие предмета.']],
+lit:[
+['Кто написал басню «Ворона и Лисица»?',['А. С. Пушкин','И. А. Крылов','П. П. Ершов','Л. Н. Толстой'],'И. А. Крылов','Это известная басня Ивана Андреевича Крылова.'],
+['Как называется устный рассказ о необыкновенных событиях с вымышленными героями?',['Сказка','Объявление','Инструкция','Словарь'],'Сказка','Сказка — произведение с вымышленными событиями и героями.']],
+eng:[
+['Choose the correct word: This is ___ apple.',['a','an','the are','am'],'an','Перед гласным звуком в единственном числе обычно ставится an.'],
+['What is the plural of “book”?',['bookes','books','bookies','book'],'books','Обычно для множественного числа добавляем -s.']],
+sci:[
+['Какая часть растения обычно находится под землёй и поглощает воду?',['Лист','Корень','Цветок','Плод'],'Корень','Корень закрепляет растение и поглощает воду с минеральными веществами.'],
+['Какая звезда является ближайшей к Земле?',['Сириус','Полярная звезда','Солнце','Вега'],'Солнце','Солнце — ближайшая к Земле звезда.']],
+hist:[
+['Как называется наша страна?',['Россия','Индия','Канада','Египет'],'Россия','Полное официальное название — Российская Федерация.'],
+['Как называется укреплённое сооружение, предназначенное для защиты поселения?',['Крепость','Порт','Фабрика','Станция'],'Крепость','Крепость — укреплённое сооружение, которое защищало поселение от нападения.']],
+geo:[
+['На какой планете мы живём?',['Марс','Земля','Венера','Юпитер'],'Земля','Земля — третья планета от Солнца.'],
+['Как называется модель Земли?',['Компас','Глобус','Термометр','План'],'Глобус','Глобус — уменьшенная объёмная модель Земли.']],
+bio:[
+['Что необходимо человеку для дыхания?',['Кислород','Песок','Соль','Мел'],'Кислород','Кислород нужен клеткам организма для получения энергии.'],
+['Как называются животные, у которых тело покрыто перьями?',['Рыбы','Птицы','Насекомые','Земноводные'],'Птицы','Перья — характерный покров птиц.']],
+info:[
+['Как называется точная последовательность команд для решения задачи?',['Алгоритм','Монитор','Папка','Рисунок'],'Алгоритм','Алгоритм задаёт порядок действий для решения задачи.'],
+['Какое устройство используют для ввода текста?',['Монитор','Клавиатура','Колонки','Принтер'],'Клавиатура','Клавиатура служит для ввода букв, цифр и команд.']],
+obzr:[
+['Какой номер единой службы экстренной помощи действует в России?',['112','1010','03','999'],'112','Номер 112 используют для вызова экстренных служб.'],
+['Что нужно сделать перед переходом улицы?',['Посмотреть по сторонам и убедиться в безопасности','Закрыть глаза','Бежать не глядя','Слушать только музыку'],'Посмотреть по сторонам и убедиться в безопасности','Переходить дорогу можно только убедившись, что это безопасно.']]
+},
+mid56:{
+math:[
+['Вычислите: 3/4 + 1/4.',['1/2','1','4/8','3/8'],'1','При одинаковых знаменателях складываем числители: 4/4 = 1.'],
+['Найдите 15% от 200.',['15','20','30','45'],'30','10% от 200 — 20, 5% — 10, всего 30.']],
+rus:[
+['В каком слове пишется приставка ПРИ- со значением приближения?',['приехать','прекрасный','премудрый','преграда'],'приехать','ПРИ- может обозначать приближение: приехать.'],
+['Укажите разносклоняемое существительное.',['время','книга','стол','степь'],'время','Существительное «время» относится к разносклоняемым.']],
+lit:[
+['Кто написал повесть «Тарас Бульба»?',['Н. В. Гоголь','А. С. Пушкин','И. С. Тургенев','М. Ю. Лермонтов'],'Н. В. Гоголь','Автор повести — Николай Васильевич Гоголь.'],
+['Как называется художественное преувеличение?',['Гипербола','Сравнение','Эпитет','Олицетворение'],'Гипербола','Гипербола намеренно преувеличивает признак или событие.']],
+eng:[
+['Choose the correct form: She ___ to school every day.',['go','goes','going','gone'],'goes','В Present Simple с he/she/it к глаголу обычно добавляется -s.'],
+['Choose the Past Simple form of “go”.',['goed','went','gone','goes'],'went','Неправильная форма глагола go в Past Simple — went.']],
+sci:[
+['Какой газ поглощают растения при фотосинтезе?',['Кислород','Углекислый газ','Азот','Водород'],'Углекислый газ','При фотосинтезе растения используют углекислый газ и воду.'],
+['Как называется переход вещества из жидкого состояния в газообразное с поверхности жидкости?',['Плавление','Испарение','Замерзание','Конденсация'],'Испарение','Испарение — парообразование, происходящее с поверхности жидкости; оно возможно при разных температурах.']],
+hist:[
+['Как называлось государство восточных славян с центром в Киеве?',['Древнерусское государство','Золотая Орда','Римская империя','Волжская Булгария'],'Древнерусское государство','Древнерусское государство сформировалось в IX веке.'],
+['Какой правитель провёл крещение Руси в 988 году?',['Владимир Святославич','Иван IV','Пётр I','Ярослав Мудрый'],'Владимир Святославич','Крещение Руси связано с князем Владимиром.']],
+geo:[
+['Как называется воздушная оболочка Земли?',['Литосфера','Атмосфера','Гидросфера','Биосфера'],'Атмосфера','Атмосфера — газовая оболочка Земли.'],
+['Какой океан является самым большим?',['Атлантический','Индийский','Тихий','Северный Ледовитый'],'Тихий','Тихий океан занимает наибольшую площадь.']],
+bio:[
+['Как называется основная структурная единица живого организма?',['Клетка','Молекула воды','Орган','Ткань'],'Клетка','Клетка — структурная и функциональная единица живого.'],
+['Какой орган растения отвечает за фотосинтез в большинстве случаев?',['Корень','Лист','Плод','Семя'],'Лист','В листьях находятся хлоропласты с хлорофиллом.']],
+phys:[
+['В каких единицах измеряется сила?',['Ньютон','Джоуль','Ватт','Паскаль'],'Ньютон','Единица силы в СИ — ньютон.'],
+['Как вычислить скорость равномерного движения?',['v = s / t','v = s × t','v = t / s','v = m × g'],'v = s / t','Скорость равна пути, делённому на время.']],
+chem:[
+['Как обозначается химический элемент кислород?',['O','H','C','N'],'O','Химический символ кислорода — O.'],
+['Как называется частица вещества, состоящая из двух или более химически связанных атомов и сохраняющая его химические свойства?',['Молекула','Клетка','Орган','Кристалл'],'Молекула','Молекула состоит из химически связанных атомов и является наименьшей частицей данного молекулярного вещества, сохраняющей его химические свойства.']],
+info:[
+['Как называется повторение команд в алгоритме?',['Цикл','Ветвление','Переменная','Архив'],'Цикл','Цикл повторяет блок команд заданное число раз или пока выполняется условие.'],
+['Сколько бит содержит один байт?',['4','8','16','32'],'8','Один байт состоит из восьми бит.']],
+soc:[
+['Как называется основной закон государства?',['Конституция','Расписание','Устав класса','Договор аренды'],'Конституция','Конституция обладает высшей юридической силой.']]
+},
+mid78:{
+math:[
+['Решите уравнение: 3x − 5 = 10.',['3','5','7','15'],'5','3x = 15, значит x = 5.'],
+['Чему равна сумма углов треугольника?',['90°','180°','270°','360°'],'180°','Сумма внутренних углов любого треугольника равна 180°.']],
+rus:[
+['Укажите деепричастие совершенного вида.',['прочитав','читая','прочитанный','читать'],'прочитав','Деепричастие «прочитав» обозначает добавочное завершённое действие.'],
+['В каком слове пишется НН?',['стеклянный','ветреный','серебряный','песчаный'],'стеклянный','В слове «стеклянный» пишется НН; это слово-исключение.']],
+lit:[
+['Кто является автором поэмы «Мцыри»?',['М. Ю. Лермонтов','А. С. Пушкин','Н. В. Гоголь','И. С. Тургенев'],'М. Ю. Лермонтов','«Мцыри» — романтическая поэма Лермонтова.'],
+['Как называется сопоставление предметов по общему признаку?',['Сравнение','Гипербола','Ирония','Метонимия'],'Сравнение','Сравнение использует слова «как», «словно», «будто» и другие средства.']],
+eng:[
+['Choose the correct form: I ___ my homework yesterday.',['do','did','does','doing'],'did','Past Simple глагола do — did.'],
+['Choose the correct conditional: If it rains, we ___ at home.',['stay','will stay','stayed','staying'],'will stay','В первом типе условных предложений: If + Present Simple, will + infinitive.']],
+sci:[
+['Какой закон описывает выталкивающую силу жидкости?',['Закон Архимеда','Закон Ома','Закон Гука','Закон сохранения заряда'],'Закон Архимеда','Выталкивающая сила равна весу вытесненной жидкости или газа.'],
+['Как называется процесс образования органических веществ на свету?',['Фотосинтез','Дыхание','Брожение','Испарение'],'Фотосинтез','Фотосинтез преобразует энергию света в химическую.']],
+hist:[
+['В каком году началась Отечественная война 1812 года?',['1805','1812','1825','1853'],'1812','В 1812 году армия Наполеона вторглась в Россию.'],
+['Как назывался период преобразований Петра I?',['Петровские реформы','Смутное время','НЭП','Оттепель'],'Петровские реформы','Пётр I провёл масштабные реформы государства и армии.']],
+geo:[
+['Какая оболочка Земли включает горные породы и земную кору?',['Литосфера','Атмосфера','Гидросфера','Стратосфера'],'Литосфера','Литосфера включает земную кору и верхнюю часть мантии.'],
+['Какой климатический пояс характеризуется жарким климатом и обильными осадками круглый год?',['Экваториальный','Арктический','Умеренный','Субарктический'],'Экваториальный','Для экваториального пояса характерны высокая температура и влажность.']],
+bio:[
+['Как называется процесс деления клетки, при котором образуются две генетически сходные клетки?',['Митоз','Мейоз','Оплодотворение','Фотосинтез'],'Митоз','При митозе число хромосом сохраняется.'],
+['Кто сформулировал основные закономерности наследования признаков в опытах с горохом?',['Грегор Мендель','Чарльз Дарвин','Иван Павлов','Луи Пастер'],'Грегор Мендель','Мендель заложил основы генетики.']],
+phys:[
+['Как записывается закон Ома для участка цепи?',['I = U / R','U = I / R','R = I × U','I = R / U'],'I = U / R','Сила тока равна напряжению, делённому на сопротивление.'],
+['Как называется энергия движущегося тела?',['Кинетическая','Потенциальная','Внутренняя','Химическая'],'Кинетическая','Кинетическая энергия связана с движением тела.']],
+chem:[
+['Как называется частица атома с отрицательным зарядом?',['Электрон','Протон','Нейтрон','Ядро'],'Электрон','Электроны имеют отрицательный электрический заряд.'],
+['Какой тип реакции соответствует схеме A + B → AB?',['Соединение','Разложение','Замещение','Обмен'],'Соединение','Из нескольких веществ образуется одно сложное вещество.']],
+info:[
+['Какой тип данных обычно используют для хранения целых чисел в Python?',['int','str','bool','list'],'int','Тип int предназначен для целых чисел.'],
+['Как называется конструкция выбора действий в зависимости от условия?',['Ветвление','Цикл','Массив','Функция вывода'],'Ветвление','Ветвление реализуется условной конструкцией if/else.']],
+soc:[
+['Что относится к признакам государства?',['Территория и публичная власть','Только общий язык','Только общая религия','Спортивная команда'],'Территория и публичная власть','К признакам государства относят территорию, суверенитет, публичную власть и право.']]
+},
+senior:{
+math:[
+['Решите уравнение: x² − 5x + 6 = 0.',['1 и 6','2 и 3','−2 и −3','0 и 5'],'2 и 3','Разложение: (x − 2)(x − 3) = 0.'],
+['Найдите производную функции f(x) = x³.',['x²','2x','3x²','3x'],'3x²','По правилу степени: (xⁿ)′ = n·xⁿ⁻¹.']],
+rus:[
+['Укажите слово с верным ударением.',['звонИт','звОнит','дОговор','срЕдства'],'звонИт','Нормативное ударение: звонИт.'],
+['Какой вид связи в словосочетании «деревянный дом»?',['Согласование','Управление','Примыкание','Сочинение'],'Согласование','Зависимое прилагательное согласуется с существительным в роде, числе и падеже.']],
+lit:[
+['Кто написал роман «Преступление и наказание»?',['Ф. М. Достоевский','Л. Н. Толстой','А. П. Чехов','И. С. Тургенев'],'Ф. М. Достоевский','Роман опубликован Фёдором Михайловичем Достоевским в 1866 году.'],
+['Как называется художественный приём переноса свойств человека на неодушевлённый предмет?',['Олицетворение','Аллитерация','Градация','Инверсия'],'Олицетворение','Олицетворение наделяет предметы и явления человеческими действиями или качествами.']],
+eng:[
+['Choose the correct passive form: The letter ___ yesterday.',['was sent','sent','is send','has send'],'was sent','Past Simple Passive: was/were + past participle.'],
+['Choose the correct form: If I had known, I ___ you.',['would help','will help','would have helped','helped'],'would have helped','Third Conditional: If + Past Perfect, would have + V3.']],
+sci:[
+['Какой процесс удваивает молекулу ДНК перед делением клетки?',['Репликация ДНК','Испарение','Диффузия газа','Кристаллизация'],'Репликация ДНК','При репликации ДНК копируется; благодаря этому после деления дочерние клетки обычно получают копии генетической информации.'],
+['Как называется процесс, при котором наследуемые признаки, повышающие приспособленность организмов, со временем становятся более распространёнными в популяции?',['Естественный отбор','Осмос','Митоз','Транспирация'],'Естественный отбор','Естественный отбор приводит к различиям в выживании и размножении организмов; поэтому связанные с преимуществом наследуемые варианты могут становиться чаще.']],
+hist:[
+['В каком году началась Великая Отечественная война?',['1939','1941','1943','1945'],'1941','Нападение Германии на СССР произошло 22 июня 1941 года.'],
+['Как называлась политика преобразований в СССР во второй половине 1980-х годов?',['Перестройка','НЭП','Коллективизация','Индустриализация'],'Перестройка','Перестройка связана с реформами периода М. С. Горбачёва.']],
+geo:[
+['Какой показатель отражает среднее число детей, приходящееся на одну женщину?',['Суммарный коэффициент рождаемости','Плотность населения','Миграционное сальдо','Урбанизация'],'Суммарный коэффициент рождаемости','Этот демографический показатель оценивает уровень рождаемости.'],
+['Как называется перенос производства или услуг в другую страну?',['Офшоринг','Мелиорация','Урбанизация','Интродукция'],'Офшоринг','Офшоринг — перенос бизнес-процессов за пределы страны.']],
+bio:[
+['Какой закон Менделя описывает единообразие гибридов первого поколения?',['Первый закон','Второй закон','Третий закон','Закон Харди — Вайнберга'],'Первый закон','При скрещивании чистых линий по одному признаку гибриды F1 единообразны.'],
+['Как называется совокупность всех генов организма?',['Генотип','Фенотип','Популяция','Биом'],'Генотип','Генотип — генетическая конституция организма.']],
+phys:[
+['Чему приблизительно равна первая космическая скорость у поверхности Земли?',['7,9 км/с','11,2 км/с','3,0 км/с','16,7 км/с'],'7,9 км/с','Первая космическая скорость около 7,9 км/с.'],
+['Какой закон связывает энергию фотона с частотой?',['E = hν','F = ma','U = IR','p = mv'],'E = hν','Энергия фотона равна постоянной Планка, умноженной на частоту.']],
+chem:[
+['Какая функциональная группа характерна для спиртов?',['Гидроксильная –OH','Карбоксильная –COOH','Аминогруппа –NH₂','Нитрогруппа –NO₂'],'Гидроксильная –OH','Спирты содержат одну или несколько гидроксильных групп.'],
+['Как называется реакция присоединения водорода к кратной связи?',['Гидрирование','Гидролиз','Этерификация','Полимеризация'],'Гидрирование','Гидрирование — присоединение водорода к ненасыщенным соединениям.']],
+info:[
+['Какова сложность бинарного поиска в отсортированном массиве?',['O(log n)','O(n²)','O(n)','O(1) всегда'],'O(log n)','На каждом шаге область поиска уменьшается примерно вдвое.'],
+['Как называется структура данных «ключ — значение» в Python?',['Словарь','Кортеж','Строка','Множество'],'Словарь','Словарь dict хранит пары ключ — значение.']],
+soc:[
+['Какой принцип означает верховенство Конституции и закона в государстве?',['Законность','Монархия','Сословность','Цензура'],'Законность','Принцип законности требует соблюдения правовых норм всеми субъектами.']]
+}
+};
+
+const gradeSubjects={
+ 1:['math','rus','lit','eng','sci','obzr','tat','tatlit'],
+ 2:['math','rus','lit','eng','sci','obzr','tat','tatlit'],
+ 3:['math','rus','lit','eng','sci','obzr','info','tat','tatlit'],
+ 4:['math','rus','lit','eng','sci','hist','geo','obzr','info','tat','tatlit'],
+ 5:['math','rus','lit','eng','hist','geo','bio','sci','info','obzr','tat','tatlit'],
+ 6:['math','rus','lit','eng','hist','geo','bio','sci','info','obzr','tat','tatlit'],
+ 7:['math','rus','lit','eng','hist','geo','bio','phys','chem','info','soc','obzr','tat','tatlit'],
+ 8:['math','rus','lit','eng','hist','geo','bio','phys','chem','info','soc','obzr','tat','tatlit'],
+ 9:['math','rus','lit','eng','hist','geo','bio','phys','chem','info','soc','obzr','tat','tatlit'],
+ 10:['math','rus','lit','eng','hist','geo','bio','phys','chem','info','soc','obzr','tat','tatlit'],
+ 11:['math','rus','lit','eng','hist','geo','bio','phys','chem','info','soc','obzr','tat','tatlit']
+};
+const gradeTopics={
+ 1:'Буквы и звуки; чтение; состав чисел; сложение и вычитание в пределах изученного; окружающий мир, семья и безопасность.',
+ 2:'Части речи на начальном уровне; орфограммы; таблица умножения; задачи; природа и сезонные изменения.',
+ 3:'Состав слова и части речи; письменные вычисления; умножение и деление; человек, растения, животные и экосистемы.',
+ 4:'Орфография и части речи; многозначные числа и величины; дроби на начальном уровне; история и география в курсе окружающего мира.',
+ 5:'Морфология и орфография; натуральные числа и дроби; древняя история; карта и географические оболочки; основы биологии.',
+ 6:'Имя существительное и прилагательное; дроби, проценты и пропорции; история Средних веков; география материков; клетка и организмы.',
+ 7:'Причастие и деепричастие; алгебра и геометрия; механика; основы химии; ботаника и зоология; история России и мира.',
+ 8:'Синтаксис и пунктуация; линейные и квадратные зависимости; тепловые и электрические явления; химические реакции; анатомия человека.',
+ 9:'Сложные предложения; алгебра и геометрия; основы генетики и экологии; физика и химия; подготовка к ОГЭ.',
+ 10:'Сложные темы русского языка и литературы; функции и производные; молекулярная физика; органическая химия; генетика; история и обществознание.',
+ 11:'Повторение и систематизация; профильная математика; русский язык; физика, химия, биология, история и обществознание; подготовка к ЕГЭ.'
+};
+const subjectMeta={
+ math:['Математика','🔢','Числа, вычисления, алгебра и геометрия'],
+ rus:['Русский язык','🔤','Орфография, грамматика и развитие речи'],
+ lit:['Литература','📖','Чтение, авторы, жанры и анализ текста'],
+ eng:['Английский язык','🇬🇧','Лексика, грамматика и общение'],
+ sci:['Окружающий мир / естествознание','🌍','Природа, человек, Земля и Вселенная'],
+ hist:['История','🏛️','История России и всеобщая история'],
+ geo:['География','🧭','Материки, страны, карты и ресурсы'],
+ bio:['Биология','🌿','Клетка, растения, животные и человек'],
+ phys:['Физика','⚛️','Движение, силы, энергия и электричество'],
+ chem:['Химия','🧪','Вещества, атомы и химические реакции'],
+ info:['Информатика','💻','Информация, алгоритмы и программирование'],
+ soc:['Обществознание','⚖️','Человек, общество, экономика и право'],
+ obzr:['ОБЗР / безопасность','🛟','Безопасность дома, на улице и в сети'],
+ tat:['Татарский язык','🕌','Татар теле: лексика, фонетика, грамматика и развитие речи'],
+ tatlit:['Татарская литература','📜','Татарская устная и письменная литература, жанры и авторы']
+};
+
+
+// Дополнительный точный слой заданий для математики и русского языка по каждому классу.
+// Это авторские тренировочные вопросы по типовым темам ступени, а не официальные варианты ВПР/ОГЭ/ЕГЭ.
+const GRADE_BANK={
+1:{
+ math:[
+ ['Вычисли: 9 + 6.',['14','15','16','13'],'15','Прибавляем 6 к 9: получаем 15.'],
+ ['У Пети было 12 кубиков, 5 он отдал. Сколько осталось?',['6','7','8','9'],'7','12 − 5 = 7.']],
+ rus:[
+ ['Сколько гласных букв в русском алфавите?',['5','6','10','12'],'10','Гласных букв десять: а, о, у, ы, э, я, ё, ю, и, е.'],
+ ['Выбери слово, которое начинается с гласного звука.',['дом','арбуз','лес','мяч'],'арбуз','Слово «арбуз» начинается со звука [а].']]
+},
+2:{
+ math:[
+ ['Вычисли: 7 × 4.',['24','28','32','21'],'28','7 × 4 = 28.'],
+ ['Найди неизвестное слагаемое: x + 18 = 43.',['25','35','61','26'],'25','Неизвестное слагаемое равно сумме минус известное: 43 − 18 = 25.']],
+ rus:[
+ ['В каком слове ударение падает на второй слог?',['кАша','водА','мОре','Окна'],'водА','В слове «вода́» два слога: во-да́; ударение падает на второй слог.'],
+ ['Какое слово является именем прилагательным?',['бежать','зелёный','радость','быстро'],'зелёный','Имя прилагательное обозначает признак предмета.']]
+},
+3:{
+ math:[
+ ['Вычисли: 56 : 7.',['6','7','8','9'],'8','56 : 7 = 8.'],
+ ['Найди периметр прямоугольника со сторонами 5 см и 3 см.',['8 см','15 см','16 см','30 см'],'16 см','Периметр: (5 + 3) × 2 = 16 см.']],
+ rus:[
+ ['Какой корень в слове «подводный»?',['под','вод','ный','подвод'],'вод','Корень слова «подводный» — -вод-, однокоренные слова: вода, водный.'],
+ ['Выбери глагол прошедшего времени.',['пишет','будет писать','написал','писать'],'написал','Форма «написал» обозначает действие, которое уже произошло.']]
+},
+4:{
+ math:[
+ ['Вычисли: 3 600 : 9.',['40','400','4 000','360'],'400','3 600 : 9 = 400.'],
+ ['Найди площадь прямоугольника со сторонами 8 см и 4 см.',['12 см²','24 см²','32 см²','64 см²'],'32 см²','Площадь прямоугольника равна произведению длины и ширины: 8 × 4 = 32 см².']],
+ rus:[
+ ['В каком падеже стоит слово «книгой» в предложении «Я горжусь книгой»?',['Именительный','Родительный','Творительный','Предложный'],'Творительный','Горжусь чем? — книгой, творительный падеж.'],
+ ['Выбери слово с проверяемой безударной гласной в корне.',['трава','собака','молоко','воробей'],'трава','Трава — проверочное слово «травы».']]
+},
+5:{
+ math:[
+ ['Вычисли: 3/5 + 1/5.',['4/10','4/5','3/10','1'],'4/5','При одинаковых знаменателях складываем числители: 4/5.'],
+ ['Найди значение выражения: 24 − 3 × 5.',['105','9','21','15'],'9','Сначала умножение: 3 × 5 = 15, затем 24 − 15 = 9.']],
+ rus:[
+ ['В каком слове все согласные звуки твёрдые?',['мир','мак','лес','щука'],'мак','В слове «мак» согласные [м] и [к] твёрдые.'],
+ ['Укажи существительное общего рода.',['умница','стол','тетрадь','дерево'],'умница','Слово «умница» может относиться к лицу любого пола.']]
+},
+6:{
+ math:[
+ ['Найди 15% от 240.',['24','30','36','40'],'36','10% от 240 — 24; 5% — 12; всего 36.'],
+ ['Реши уравнение: 4x + 7 = 31.',['5','6','7','8'],'6','4x = 24, значит x = 6.']],
+ rus:[
+ ['В каком слове пишется приставка ПРИ- со значением приближения?',['приехать','прекрасный','преграда','премудрый'],'приехать','Приставка ПРИ- может обозначать приближение.'],
+ ['Укажи разносклоняемое существительное.',['время','книга','стол','степь'],'время','Существительное «время» относится к разносклоняемым.']]
+},
+7:{
+ math:[
+ ['Реши уравнение: 5x − 8 = 17.',['3','4','5','6'],'5','5x = 25, поэтому x = 5.'],
+ ['Разложи на множители: a² − 25.',['(a−5)(a+5)','(a−5)²','(a+5)²','a(a−25)'],'(a−5)(a+5)','Это разность квадратов: a² − 5² = (a−5)(a+5).']],
+ rus:[
+ ['Укажи деепричастие совершенного вида.',['прочитав','читая','прочитанный','читать'],'прочитав','Деепричастие «прочитав» обозначает добавочное завершённое действие.'],
+ ['В каком слове пишется НН?',['стеклянный','ветреный','серебряный','песчаный'],'стеклянный','В слове «стеклянный» пишется НН; это слово-исключение.']]
+},
+8:{
+ math:[
+ ['Реши уравнение: x² − 9 = 0.',['x = 3','x = −3','x = ±3','корней нет'],'x = ±3','x² = 9, поэтому x = 3 или x = −3.'],
+ ['В прямоугольном треугольнике катеты 6 и 8. Найди гипотенузу.',['9','10','12','14'],'10','По теореме Пифагора: √(6² + 8²) = √100 = 10.']],
+ rus:[
+ ['В каком предложении запятая разделяет главную и придаточную части?',['Я понял что поезд уже ушёл.','Я понял, что поезд уже ушёл.','Я, понял что поезд уже ушёл.','Я понял что, поезд уже ушёл.'],'Я понял, что поезд уже ушёл.','Придаточная изъяснительная часть присоединяется союзом «что» и отделяется запятой.'],
+ ['В каком предложении слово «холодно» является словом категории состояния?',['Холодно блестел лёд.','На улице сегодня холодно.','Он холодно посмотрел.','Холодное утро наступило.'],'На улице сегодня холодно.','В безличном предложении «На улице холодно» слово обозначает состояние среды.']]
+},
+9:{
+ math:[
+ ['Реши уравнение: x² − 5x + 6 = 0.',['1 и 6','2 и 3','−2 и −3','корней нет'],'2 и 3','Разложение: (x − 2)(x − 3) = 0.'],
+ ['Вероятность выпадения чётного числа на правильном кубике равна…',['1/6','1/3','1/2','2/3'],'1/2','Чётные исходы: 2, 4, 6 — три из шести; 3/6 = 1/2.']],
+ rus:[
+ ['В каком предложении правильно расставлены знаки препинания?',['Когда стемнело мы вернулись домой.','Когда стемнело, мы вернулись домой.','Когда, стемнело мы вернулись домой.','Когда стемнело мы, вернулись домой.'],'Когда стемнело, мы вернулись домой.','Придаточная часть времени отделяется запятой.'],
+ ['Укажи слово, в котором НЕ пишется слитно.',['не был','негромкий голос','не готов','не зная'],'негромкий голос','Прилагательное без противопоставления и зависимых слов может писаться с НЕ слитно.']]
+},
+10:{
+ math:[
+ ['Найди производную функции f(x) = x³ − 2x.',['3x² − 2','x² − 2','3x − 2','x³ − 2'],'3x² − 2','Производная x³ равна 3x², производная −2x равна −2.'],
+ ['Реши уравнение log₂(x) = 5.',['10','16','25','32'],'32','Из log₂(x)=5 следует x=2⁵=32.']],
+ rus:[
+ ['В каком слове правильно поставлено ударение?',['звОнит','дОговор','каталОг','красивЕе'],'каталОг','Нормативное ударение: каталОг.'],
+ ['В каком варианте НЕ с причастием пишется раздельно?',['непрочитанная книга','не решённая учеником задача','незаконченная работа','непроверенная тетрадь'],'не решённая учеником задача','Есть зависимое слово «учеником», поэтому НЕ с полным причастием пишется раздельно.']]
+},
+11:{
+ math:[
+ ['Вычисли: lim(x→0) (sin x)/x.',['0','1','−1','предел не существует'],'1','Это один из основных замечательных пределов.'],
+ ['Найди вероятность хотя бы одного успеха в двух независимых испытаниях, если вероятность успеха в каждом равна 1/2.',['1/4','1/2','3/4','1'],'3/4','Вероятность противоположного события: (1/2)²=1/4; искомая 1−1/4=3/4.']],
+ rus:[
+ ['В каком предложении грамматическая ошибка?',['Оплатить проезд.','Уверенность в победе.','Согласно приказа.','По приезде домой.'],'Согласно приказа.','Правильно: согласно приказу (дательный падеж).'],
+ ['Выбери нормативную форму слова.',['ихний','более лучше','пара носков','ложить на стол'],'пара носков','Нормативно: пара носков; остальные варианты нарушают литературную норму.']]
+}
+};
+
+
+// Татар теле һәм татар әдәбияты: авторские учебные билеты по возрастным ступеням.
+// Формулировки и языковые примеры следует сверить с региональной рабочей программой и выбранным учебником.
+const TATAR_BANK={
+ low:{
+  tat:[
+   ['Татар телендә «әни» сүзе нәрсәне аңлата?',['мама','дом','вода','книга'],'мама','«Әни» — мама. Бу — көндәлек аралашуда еш кулланыла торган туганлык сүзе.','Сүзлек: әни — мама; туганлык атамалары.'],
+   ['«Китап» сүзенең күплек сан формасын сайла.',['китаплар','китапым','китапка','китапта'],'китаплар','Күплек сан ясаганда исемгә -лар/-ләр кушымчасы ялгана; «китап» сүзендә -лар кулланыла.','Грамматика: күплек сан — предметларның бердән күбрәк булуын белдерә.']
+  ],
+  tatlit:[
+   ['Татар халык авыз иҗатының кайсы жанрында хайваннар еш кына кеше кебек сөйләшә?',['әкият','белдерү','инструкция','сүзлек'],'әкият','Әкиятләрдә тылсымлы вакыйгалар һәм сөйләшә торган хайваннар очрый.','Әдәбият төшенчәсе: әкият — уйдырма вакыйгаларга нигезләнгән халык яки автор әсәре.'],
+   ['«Туган тел» шигыренең авторы кем?',['Габдулла Тукай','Муса Җәлил','Һади Такташ','Фатих Кәрим'],'Габдулла Тукай','«Туган тел» — Габдулла Тукайның киң танылган шигыре.','Әдәбият: автор һәм әсәрне тану; Габдулла Тукай.']
+  ]
+ },
+ mid56:{
+  tat:[
+   ['«Матур» сүзенең антонимын тап.',['ямьсез','гүзәл','чибәр','сөйкемле'],'ямьсез','Антонимнар — мәгънәләре капма-каршы булган сүзләр. «Матур» сүзенә «ямьсез» каршы мәгънәдәш.','Тел белеме: антонимнар — капма-каршы мәгънәле сүзләр.'],
+   ['«Мин мәктәпкә барам» җөмләсендә эш-хәлне белдергән сүзне тап.',['барам','мин','мәктәпкә','җөмләдә юк'],'барам','Фигыль эшне яки хәлне белдерә; «барам» — фигыль.','Грамматика: фигыль — эш-хәлне белдерүче сүз төркеме.']
+  ],
+  tatlit:[
+   ['Габдулла Тукайның балалар өчен язылган әсәрен сайла.',['«Шүрәле»','«Капитан кызы»','«Мцыри»','«Бородино»'],'«Шүрәле»','«Шүрәле» — Габдулла Тукайның поэма-әкияте; әсәрдә халык мифологиясе образы кулланыла.','Әдәбият: поэма-әкият; Шүрәле образы.'],
+   ['Мәкальнең төп үзенчәлеге нинди?',['кыска һәм гыйбрәтле фикер белдерә','һәрвакыт озын күләмле була','фәнни тәҗрибәне тасвирлый','сәхнә күренеше генә була'],'кыска һәм гыйбрәтле фикер белдерә','Мәкаль халыкның тормыш тәҗрибәсен кыска, образлы һәм гыйбрәтле итеп җиткерә.','Фольклор: мәкаль — кыска, тәмамланган һәм үгет-нәсыйхәтле халык әйтеме.']
+  ]
+ },
+ mid78:{
+  tat:[
+   ['Татар телендә исемнең килеш белән төрләнүе нәрсәне белдерә?',['сүзнең җөмләдәге башка сүзләргә мөнәсәбәтен','сүзнең күплек санын гына','сүзнең аваз санын','сүзнең басымын гына'],'сүзнең җөмләдәге башка сүзләргә мөнәсәбәтен','Килеш кушымчалары исемнең җөмләдәге башка сүзләр белән бәйләнешен күрсәтә.','Грамматика: килеш — исемнең синтаксик мөнәсәбәтен белдерүче грамматик категория.'],
+   ['«Укучы китапны укыды» җөмләсендә төшем килешендәге сүзне тап.',['китапны','укучы','укыды','җөмләсендә'],'китапны','Төшем килеше -ны/-не кушымчалары белән белдерелә; «китапны» — нәрсәне? соравына җавап бирә.','Грамматика: төшем килеше — эш тәэсир иткән предметны белдерә.']
+  ],
+  tatlit:[
+   ['Муса Җәлилнең «Моабит дәфтәрләре» нәрсә ул?',['төрмәдә язылган шигырьләр циклы','тарихи роман','балалар өчен әкиятләр җыентыгы','драма комедиясе'],'төрмәдә язылган шигырьләр циклы','«Моабит дәфтәрләре» Муса Җәлилнең фашист төрмәсендә иҗат иткән шигырьләрен берләштерә.','Әдәбият: шигъри цикл; Муса Җәлил иҗаты һәм сугыш чоры.'],
+   ['Әдәби әсәрдә чагыштыру нинди максат белән кулланыла?',['образны башка күренеш белән чагыштырып ачыграк сурәтләү','вакыйгалар вакытын яшерү','текстны документка әйләндерү','рифманы һәрвакыт бетерү'],'образны башка күренеш белән чагыштырып ачыграк сурәтләү','Чагыштыру уртак билге нигезендә ике күренешне бәйләп, сурәтлелекне көчәйтә.','Әдәбият теориясе: чагыштыру — ике предмет яки күренешнең уртак билгесен ачу алымы.']
+  ]
+ },
+ senior:{
+  tat:[
+   ['Татар телендә сыйфат фигыль нинди мәгънә белдерә?',['предметның билгесен эш-хәл аша белдерә','предметның санын гына белдерә','сөйләүченең боерыгын белдерә','авазларның чиратлашуын белдерә'],'предметның билгесен эш-хәл аша белдерә','Сыйфат фигыль фигыль билгеләрен дә, сыйфат билгеләрен дә берләштерә һәм предметның билгесен эш-хәл аша атый.','Грамматика: сыйфат фигыль — фигыльнең сыйфатка хас билгеләре булган формасы.'],
+   ['Тезмә кушма җөмләдә компонентлар нинди чаралар белән бәйләнә ала?',['теркәгечләр һәм интонация белән','тик килеш кушымчалары белән','тик сүз басымы белән','фәкать саннар белән'],'теркәгечләр һәм интонация белән','Тезмә кушма җөмләдә грамматик нигезләр тиң хокуклы була; алар теркәгечләр яки теркәгечсез интонация ярдәмендә бәйләнә.','Синтаксис: тезмә кушма җөмлә — ике яки күбрәк тиңдәш predикатив өлештән торган җөмлә.']
+  ],
+  tatlit:[
+   ['Габдулла Тукай иҗатында «Исемдә калганнар» әсәре кайсы жанрга карый?',['автобиографик повесть','фантастик роман','драма','эпик поэма'],'автобиографик повесть','Әсәрдә шагыйрьнең балачак хатирәләре һәм тормыш юлының башлангыч чорлары тасвирлана.','Әдәбият: автобиографик әсәр — авторның үз тормыш тәҗрибәсенә нигезләнгән әсәр.'],
+   ['Муса Җәлил поэзиясенең мөһим темаларының берсен сайла.',['Ватанга мәхәббәт һәм батырлык','космик сәяхәт техникасы гына','сәүдә кагыйдәләре','геометрик теоремалар'],'Ватанга мәхәббәт һәм батырлык','Җәлилнең сугыш чоры иҗатында Ватанга тугрылык, батырлык, ирек һәм кешелеклелек темалары мөһим урын тота.','Әдәбият: тема — әсәрдә күтәрелгән төп тормыш мәсьәләсе.']
+  ]
+ }
+};
+
+const tierForGrade=g=>g<=4?'low':g<=6?'mid56':g<=8?'mid78':'senior';
+function qsFor(subj){const exact=GRADE_BANK[grade]&&GRADE_BANK[grade][subj];if(exact&&exact.length)return exact;const t=tierForGrade(grade);if(TATAR_BANK[t]&&TATAR_BANK[t][subj])return TATAR_BANK[t][subj];return (QB[t]&&QB[t][subj])||[];}
+const olympiadCompetitions=[
+ {id:'everest',icon:'🏔️',name:'Олимпиада «Эверест»',grades:[1,11],subjects:'all',desc:'Главный турнир приложения · Кубки и рейтинг',color:'linear-gradient(120deg,#087ec1,#2058df)'},
+ {id:'roc',icon:'🏛️',name:'Республиканская олимпиада РОЦ РТ (роцрт.рф)',grades:[4,11],entries:[['tat','Татарский язык'],['hist','История РТ'],['geo','Геология']],desc:'Официальные региональные олимпиады Татарстана',color:'linear-gradient(120deg,#08a77e,#087b61)'},
+ {id:'vosh',icon:'🏆',name:'ВсОШ · Муниципальный этап (Заинский район)',grades:[4,11],entries:[['math','Математика'],['rus','Русский язык'],['phys','Физика'],['chem','Химия'],['info','Информатика']],desc:'Всероссийская олимпиада школьников · муниципальный этап',color:'linear-gradient(120deg,#f6a000,#df7300)'},
+ {id:'kfu',icon:'🎓',name:'Межрегиональная олимпиада КФУ (Казань)',grades:[5,11],entries:[['math','Математика'],['phys','Физика'],['chem','Химия'],['rus','Русский язык'],['eng','Английский язык'],['tat','Татарский язык']],desc:'Олимпиада Казанского федерального университета',color:'linear-gradient(120deg,#8239e8,#5720b5)'},
+ {id:'innopolis',icon:'🚀',name:'Олимпиада Университета Иннополис',grades:[7,11],entries:[['info','Информатика и искусственный интеллект'],['math','Математика']],desc:'Innopolis Open · Программирование, ИИ и логика',color:'linear-gradient(120deg,#2868e8,#142b57)'},
+ {id:'knrtu-kai',icon:'🖋️',name:'Олимпиада КНИТУ-КАИ «Звезда»',grades:[6,11],entries:[['phys','Физика'],['math','Математика'],['info','Информатика и ИТ']],desc:'Инженерная олимпиада им. А. Н. Туполева',color:'linear-gradient(120deg,#087eae,#24418e)'},
+ {id:'knrtu-khti',icon:'🧪',name:'Олимпиада КНИТУ-КХТИ «Будущее химии»',grades:[8,11],entries:[['chem','Химия'],['bio','Экология и биология'],['info','Технология и информатика']],desc:'Профильная олимпиада технологического университета',color:'linear-gradient(120deg,#079b89,#11665e)'},
+ {id:'euler',icon:'📐',name:'Олимпиада им. Эйлера и Максвелла (РОЦ РТ)',grades:[7,8],entries:[['math','Олимпиадная математика'],['phys','Физика']],desc:'Региональный этап для 7–8 классов РТ',color:'linear-gradient(120deg,#5145df,#373080)'},
+ {id:'tatar',icon:'🕌',name:'Международная олимпиада по татарскому языку',grades:[8,11],entries:[['tat','Татарский язык'],['tatlit','Татарская литература'],['hist','История Татарстана']],desc:'МОиН РТ · Культура и наследие Татарстана',color:'linear-gradient(120deg,#079b72,#075c49)'},
+ {id:'zainsk',icon:'🌟',name:'Олимпиада «Юные знатоки Заинска» (ЗМР)',grades:[1,8],entries:[['math','Математика'],['rus','Русский язык'],['sci','Окружающий мир'],['hist','История и краеведение РТ'],['geo','География родного края']],desc:'МКУ «Управление образования Заинского района»',color:'linear-gradient(120deg,#e83d91,#b81062)'}
+];
+let selectedOlympiadId=null;
+function renderOlympiadCatalog(){
+ const allowed=gradeSubjects[grade]||gradeSubjects[5];
+ $('olympGrade').textContent=grade;
+ $('olympCatalog').innerHTML=olympiadCompetitions.filter(c=>grade>=c.grades[0]&&grade<=c.grades[1]).map(c=>{
+  const entries=c.subjects==='all'?allowed.map(k=>[k,subjectMeta[k][0]]):c.entries.filter(e=>allowed.includes(e[0]));
+  const label=c.subjects==='all'?'Все предметы Знание 3D':entries.map(e=>e[1]).join(' · ');
+  return `<button class="olymp-card" style="background:${c.color}" onclick="showCompetitionSubjects('${c.id}')"><b>${c.icon} ${c.name}</b><span class="olymp-grade-tag">🎓 ${c.grades[0]}–${c.grades[1]} кл. · ${label}</span><div class="olymp-desc">${c.desc}</div></button>`;
+ }).join('');
+ $('olympSubjects').innerHTML='';
+ selectedOlympiadId=null;
+}
+
+function showCompetitionSubjects(id){
+  const c=olympiadCompetitions.find(x=>x.id===id);if(!c)return;
+  selectedOlympiadId=id;
+  const allowed=gradeSubjects[grade]||gradeSubjects[5];
+  const entries=c.subjects==='all'?allowed.map(k=>[k,subjectMeta[k][0]]):c.entries.filter(e=>allowed.includes(e[0]));
+  closeCompetitionSubjects();
+  selectedOlympiadId=id;
+  const modal=document.createElement('div');
+  modal.className='olymp-modal';
+  modal.id='olympModal';
+  modal.setAttribute('role','dialog');
+  modal.setAttribute('aria-modal','true');
+  modal.setAttribute('aria-label',c.name);
+  modal.onclick=e=>{if(e.target===modal)closeCompetitionSubjects();};
+  modal.innerHTML=`<div class="olymp-modal-panel">
+    <div class="olymp-modal-head">
+      <div><h3>🏆 ${c.name}</h3><p class="muted">${c.description||'Выберите предмет для участия.'}</p><p class="muted">${grade} класс · Доступные предметы</p></div>
+      <button class="secondary olymp-modal-close" onclick="closeCompetitionSubjects()" aria-label="Закрыть">✕</button>
+    </div>
+    ${entries.length?entries.map(e=>`<button class="secondary olymp-modal-subject" onclick="startOlympiadSubject('${e[0]}','${id}','${e[1]}')">📘 ${e[1]} <span class="muted">· ${qsFor(e[0]).length} заданий</span></button>`).join(''):'<p>Для выбранного класса предметов этой олимпиады пока нет.</p>'}
+  </div>`;
+  document.body.appendChild(modal);
+  document.body.classList.add('olymp-modal-open');
+}
+function closeCompetitionSubjects(){
+  const modal=document.getElementById('olympModal');
+  if(modal)modal.remove();
+  document.body.classList.remove('olymp-modal-open');
+  selectedOlympiadId=null;
+}
+function startOlympiadSubject(k,competitionId,label){
+ const bank=qsFor(k);const c=olympiadCompetitions.find(x=>x.id===competitionId);
+ if(!bank.length){$('olympSubjects').insertAdjacentHTML('beforeend',`<p class="muted">Для предмета «${label||subjectMeta[k][0]}» пока нет заданий для ${grade} класса. Банк вопросов можно добавить отдельно.</p>`);return;}
+ closeCompetitionSubjects();startQuiz(k,(c?c.name+' · ':'Олимпиада · ')+(label||subjectMeta[k][0])+' · '+grade+' класс');
+}
+function startOlympiad(){const keys=(gradeSubjects[grade]||gradeSubjects[5]).filter(k=>k!=='obzr');let mixed=[];keys.forEach(k=>{const bank=qsFor(k);if(bank&&bank.length)mixed.push(...bank.map(q=>[q[0],q[1],q[2],q[3],q[4]||('Предмет: '+(subjectMeta[k]?.[0]||k))]));});if(!mixed.length){alert('Для выбранного класса пока нет вопросов для смешанного тура.');return;}current=mixed.sort(()=>Math.random()-.5);currentSubject='olymp';lastSubject='Олимпиада · '+grade+' класс';qi=0;show('quiz');renderQ();}
+
+function ensureDaily(){
+ const today=new Date().toISOString().slice(0,10);
+ if(dailyDate!==today){dailyDate=today;dailyCount=0;dailyClaimed=false;put('dailyDate',dailyDate);put('dailyCount',dailyCount);put('dailyClaimed',dailyClaimed);}
+}
+function claimDailyReward(){
+ ensureDaily();if(dailyCount<5||dailyClaimed)return;
+ coins+=30;dailyClaimed=true;put('coins',coins);put('dailyClaimed',true);refresh();
+ $('missionClaim').textContent='Бонус получен ✓';
+}
+function startExam(){
+ if(grade===9){startQuiz('math','Тренировка ОГЭ · математика');return;}
+ if(grade>=10){startQuiz('rus','Тренировка ЕГЭ · русский язык');return;}
+ startQuiz('math','Экзаменационная тренировка · базовый уровень');
+}
+function refresh(){
+ ensureDaily();
+ $('coins').textContent=coins;$('done').textContent=done;$('pdone').textContent=done;$('pcoins').textContent=coins;
+ const level=1+Math.floor(xp/100);const xpIn=xp%100;
+ $('level').textContent=level;$('profileLevel').textContent=level;$('rewardLevel').textContent=level;
+ $('rewardCoins').textContent=coins;$('rewardAnswers').textContent=done;$('streak').textContent='1 🔥';
+ $('dailybar').style.width=Math.min(100,(done%5)*20)+'%';$('profileXp').textContent=xp+' XP';$('xpbar').style.width=xpIn+'%';
+ $('avatarBig').textContent=hero;$('characterPreview').textContent=hero;$('gradeSelect').value=String(grade);$('missionStatus').textContent=dailyCount+'/5';$('missionbar').style.width=Math.min(100,dailyCount*20)+'%';$('missionClaim').disabled=dailyCount<5||dailyClaimed;$('missionClaim').textContent=dailyClaimed?'Бонус получен ✓':'Забрать 30 монет';$('examTitle').textContent=grade===9?'📝 Подготовка к ОГЭ':grade>=10?'🎓 Подготовка к ЕГЭ':'📝 Учебная тренировка';$('examDescription').textContent=grade===9?'Тренировочный режим для повторения тем 9 класса.':grade>=10?'Тренировочный режим для систематизации тем 10–11 классов.':'Закрепление школьных тем выбранного класса.';
+ $('worldGrade').textContent=grade;
+ put('coins',coins);put('done',done);put('xp',xp);
+ $('activity').textContent=done?`Выполнено ответов: ${done}. Последний предмет: ${lastSubject}.`:'Пока нет учебной активности.';
+ renderBadges();renderWorld();
+}
+function show(id){
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
+ if(id==='subjects')renderSubjects();if(id==='olymp')renderOlympiadCatalog();if(id==='glossary')renderGlossary('');if(id==='notebook')renderNotes();if(id==='parent')refresh();
+ if(id==='curriculum')renderCurriculum();if(id==='world')renderWorld();
+}
+function changeGrade(v){
+ grade=Math.max(1,Math.min(11,parseInt(v,10)||5));put('grade',grade);
+ $('gradeSelect').value=String(grade);$('worldGrade').textContent=grade;renderSubjects();renderWorld();if($('olymp').classList.contains('active'))renderOlympiadCatalog();$('examDescription').textContent='Задания подобраны для '+grade+' класса.';
+}
+function setHero(v){hero=v;put('hero',hero);$('avatarBig').textContent=hero;$('characterPreview').textContent=hero;}
+function renderSubjects(){
+ const allowed=gradeSubjects[grade]||gradeSubjects[5];
+ $('subjectlist').innerHTML=`<div class="card"><b>📘 ${grade} класс · ${grade<=4?'Начальная школа':grade<=9?'Основная школа':'Средняя школа'}</b><p class="muted">${gradeTopics[grade]}</p></div>`+
+ allowed.map(k=>{const m=subjectMeta[k];return `<div class="card subject"><div class="emoji">${m[1]}</div><div><b>${m[0]}</b><div class="muted">${m[2]}</div></div><button class="secondary" onclick="startQuiz('${k}','${m[0]}')">Играть</button></div>`}).join('');
+}
+const GLOSSARY=[['Алгоритм','Точная последовательность действий или команд для решения задачи.'],['Антонимы','Слова одной части речи с противоположными значениями.'],['Гипербола','Художественное намеренное преувеличение.'],['Глобус','Уменьшенная объёмная модель Земли.'],['Глагол','Самостоятельная часть речи, обозначающая действие или состояние.'],['Деепричастие','Неизменяемая форма глагола, обозначающая добавочное действие.'],['Дробь','Число, представляющее часть целого и записываемое с числителем и знаменателем.'],['Клетка','Основная структурная и функциональная единица живых организмов.'],['Корень слова','Общая значимая часть родственных слов.'],['Молекула','Электрически нейтральная частица из связанных атомов, сохраняющая основные химические свойства вещества.'],['Процент','Одна сотая часть целого.'],['Репликация ДНК','Процесс удвоения молекулы ДНК перед делением клетки.'],['Сравнение','Приём изображения, при котором один предмет сопоставляется с другим по общему признаку.'],['Фигыль','Сүз төркеме; эш-хәлне белдерә.'],['Килеш','Исемнең җөмләдәге башка сүзләргә мөнәсәбәтен белдерүче грамматик категория.'],['Мәкаль','Кыска, тәмамланган һәм гыйбрәтле халык әйтеме.'],['Әкият','Уйдырма вакыйгаларга һәм образларга нигезләнгән халык яки автор әсәре.']];
+function renderGlossary(query=''){const q=(query||'').toLocaleLowerCase('ru');const rows=GLOSSARY.filter(x=>(x[0]+' '+x[1]).toLocaleLowerCase('ru').includes(q));$('glossaryList').innerHTML=rows.length?rows.map(x=>`<div class="card"><b>${x[0]}</b><p class="muted">${x[1]}</p></div>`).join(''):'<div class="empty">Ничего не найдено.</div>';}
+function renderCurriculum(){
+ $('curriculumContent').innerHTML=`<div class="curriculum-card"><b>${grade} класс · ${grade<=4?'1–4 классы: начальное общее образование':grade<=9?'5–9 классы: основное общее образование':'10–11 классы: среднее общее образование'}</b><p>${gradeTopics[grade]}</p></div><div class="curriculum-card"><b>Как устроены задания</b><p>Точные задания по математике и русскому языку распределены по классам; часть предметных тренировок использует общий банк соответствующей возрастной ступени. Для татарского языка и татарской литературы добавлены отдельные тематические билеты по ступеням. Темы ориентированы на федеральные образовательные программы, но это учебный тренажёр, а не полный официальный учебник или календарно-тематическое планирование.</p></div><div class="curriculum-card"><b>Важно</b><p>Набор предметов, глубина тем и порядок изучения могут отличаться по учебному плану школы, профилю и выбранному учебнику. Родитель или учитель может сверить программу с рабочей программой конкретного класса.</p></div>`;
+}
+function renderWorld(){
+ if(!$('worldLocations'))return;
+ const allowed=gradeSubjects[grade]||gradeSubjects[5];
+ const names={math:['🔢','Гора чисел','Математические испытания'],rus:['🔤','Башня слова','Грамотность и язык'],lit:['📚','Библиотека историй','Чтение и литература'],eng:['🇬🇧','Остров английского','Слова и грамматика'],sci:['🌱','Зелёный архипелаг','Окружающий мир'],hist:['🏛️','Долина времени','Исторические эпохи'],geo:['🌍','Атлас-планета','Географические открытия'],bio:['🧬','Живая лаборатория','Живые организмы'],phys:['⚛️','Физическая станция','Законы природы'],chem:['🧪','Алхимическая лаборатория','Вещества и реакции'],info:['💻','Кибер-город','Алгоритмы и код'],soc:['⚖️','Город общества','Человек и право'],obzr:['🛟','Остров безопасности','Безопасные решения'],tat:['🕌','Остров татарского языка','Сүзлек һәм грамматика'],tatlit:['📜','Татар әдәбияты бакчасы','Халык иҗаты һәм язучылар']};
+ $('worldLocations').innerHTML=allowed.map(k=>`<div class="world-location" onclick="startQuiz('${k}','${subjectMeta[k][0]}')"><span>${names[k][0]}</span><b>${names[k][1]}</b><small>${names[k][2]}</small></div>`).join('');
+}
+// Голосовой педагог и настройки, которыми управляет родитель.
+let sessionLimit=get('sessionLimit',20);
+function speakText(text){
+ if(get('voiceEnabled',true)===false)return;
+ const lang=get('voiceLang','ru-RU'),rate=Number(get('voiceRate',0.95)),voice=get('voiceChoice','');
+ try{
+  if(window.AndroidTTS){if(voice&&AndroidTTS.setVoice)AndroidTTS.setVoice(voice);AndroidTTS.speak(String(text),lang,rate);return;}
+  if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang=lang;u.rate=rate;const v=speechSynthesis.getVoices().find(x=>x.name===voice);if(v)u.voice=v;speechSynthesis.speak(u);}
+ }catch(e){console.warn('Озвучивание недоступно',e);}
+}
+function speakCurrentQuestion(){const q=current[qi%current.length];if(q)speakText(q[0]+'. Варианты ответа: '+q[1].join('. '));}
+function loadDeviceVoices(){
+ const sel=$('voiceChoice'),saved=get('voiceChoice','');let voices=[];
+ try{if(window.AndroidTTS&&AndroidTTS.getVoices)voices=JSON.parse(AndroidTTS.getVoices()||'[]');else if('speechSynthesis'in window)voices=speechSynthesis.getVoices().map(v=>({name:v.name,lang:v.lang}));}catch(e){}
+ sel.innerHTML='<option value="">Голос по умолчанию</option>'+voices.map(v=>`<option value="${safeText(v.name)}">${safeText(v.name)} · ${safeText(v.lang||'')}</option>`).join('');if(saved)sel.value=saved;
+ $('voiceStatus').textContent=voices.length?`Найдено голосов: ${voices.length}. Список зависит от телефона.`:'Список голосов пока не получен. Проверьте настройки синтеза речи Android.';
+}
+function testTeacherVoice(){speakText('Привет! Я буду читать задания и помогать тебе учиться. Ошибаться не страшно — мы обязательно разберёмся вместе!');}
+function saveVoiceSettings(){put('voiceEnabled',$('voiceEnabled').checked);put('voiceLang',$('voiceLang').value);put('voiceChoice',$('voiceChoice').value);put('voiceRate',Number($('voiceRate').value));$('voiceStatus').textContent='Голосовые настройки сохранены на этом устройстве.';}
+function saveLearningSettings(){sessionLimit=Number($('sessionLength').value)||20;put('sessionLimit',sessionLimit);$('learningStatus').textContent=`Сохранено: ${sessionLimit} вопросов за занятие.`;}
+function shuffledCopy(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function questionDraftKey(){return 'questionDraft_'+grade+'_'+currentSubject+'_'+qi;}
+function saveQuestionDraft(){const el=$('questionDraft');if(!el)return;put(questionDraftKey(),el.value);const status=$('draftStatus');if(status)status.textContent='Черновик сохранён';}
+function clearQuestionDraft(){if($('questionDraft'))$('questionDraft').value='';put(questionDraftKey(),'');if($('draftStatus'))$('draftStatus').textContent='Черновик очищен';}
+function copyDraftToNotebook(){const text=($('questionDraft')?.value||'').trim();if(!text){alert('Сначала напишите что-нибудь в черновике.');return;}notes.unshift('Черновик · '+lastSubject+' · '+(qi+1)+' вопрос: '+text);put('notes',notes);if($('draftStatus'))$('draftStatus').textContent='Добавлено в тетрадь';}
+function startQuiz(key,title){currentSubject=key;lastSubject=title;const bank=qsFor(key);if(!bank||!bank.length){alert('Для этого предмета пока нет заданий в банке выбранного класса.');return;}current=shuffledCopy(bank);qi=0;sessionLimit=(key==='daily'?5:Number(get('sessionLimit',20))||20);show('quiz');renderQ();}
+function startDaily(){const daily=['math','rus','lit','eng','sci'];const key=daily[(grade+done)%daily.length];currentSubject=key;lastSubject='Урок дня · '+subjectMeta[key][0];const bank=qsFor(key);if(!bank.length){alert('Для урока дня пока нет заданий.');return;}current=shuffledCopy(bank);qi=0;sessionLimit=5;show('quiz');renderQ();}
+// Интерактивные мини-испытания по шести предметам. Это отдельные учебные примеры,
+// они не подменяют основной банк вопросов и не выдаются за официальные олимпиадные задания.
+const LAB_TASKS={
+ math:{title:'🔢 Математика · Перетащи ответ',hint:'Реши уравнение и перетащи подходящее число в пустую ячейку. Можно также просто нажать на карточку.',kind:'drag',prompt:'Вычисли: 3 × (8 − 2) + 4 = ?',options:['18','22','24','28'],answer:'22',explain:'Сначала скобки: 8 − 2 = 6. Затем 3 × 6 = 18. И прибавляем 4: получаем 22.'},
+ rus:{title:'🔤 Русский язык · Разложи слова',hint:'Распредели слова по частям речи: существительное и глагол. Нажми слово, затем нужную корзину.',kind:'sort',prompt:'Распредели слова по двум группам.',items:[['читать','verb'],['берёза','noun'],['рисовать','verb'],['тетрадь','noun']],bins:[['Существительное','noun'],['Глагол','verb']],explain:'«Берёза» и «тетрадь» называют предметы — это существительные. «Читать» и «рисовать» обозначают действие — это глаголы.'},
+ phys:{title:'⚛️ Физика · Соедини величину и единицу',hint:'Выбери физическую величину, затем нажми соответствующую единицу измерения.',kind:'match',pairs:[['Сила','ньютон (Н)'],['Масса','килограмм (кг)'],['Время','секунда (с)']],explain:'Силу измеряют в ньютонах, массу — в килограммах, время — в секундах.'},
+ chem:{title:'🧪 Химия · Выбери символ элемента',hint:'Найди химический символ кислорода среди карточек.',kind:'pick',prompt:'Как обозначается кислород в периодической таблице?',options:['O','H','N','Fe'],answer:'O',explain:'Кислород обозначается символом O. H — водород, N — азот, Fe — железо.'},
+ hist:{title:'🏛️ История · Собери хронологию',hint:'Расставь события от самого раннего к самому позднему. Используй стрелки ↑ и ↓.',kind:'order',items:['Отмена крепостного права (1861 год)','Крещение Руси (988 год)','Начало правления Петра I (1682 год)'],answer:['Крещение Руси (988 год)','Начало правления Петра I (1682 год)','Отмена крепостного права (1861 год)'],explain:'Сначала 988 год, затем 1682 год, затем 1861 год.'},
+ info:{title:'💻 Информатика · Составь алгоритм',hint:'Расставь шаги алгоритма по порядку, чтобы компьютер смог найти сумму двух чисел.',kind:'order',items:['Вывести результат','Сложить эти числа','Получить два числа'],answer:['Получить два числа','Сложить эти числа','Вывести результат'],explain:'Алгоритм: сначала вводим данные, затем выполняем действие, после этого выводим результат.'}
+};
+let labSubject='',labSelected=null,labAssignments={},labOrder=[],labMatches={},labTaskDone=false;
+function startInteractiveLab(){
+ labSubject=({mathematics:'math'}[currentSubject]||currentSubject);
+ if(!LAB_TASKS[labSubject]){labSubject='math';}
+ labSelected=null;labAssignments={};labMatches={};labTaskDone=false;
+ const t=LAB_TASKS[labSubject];labOrder=t.items?t.items.slice():[];
+ $('interactiveLab').style.display='block';renderInteractiveLab();
+ $('interactiveLab').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderInteractiveLab(){
+ const t=LAB_TASKS[labSubject],root=$('interactiveLab');if(!t||!root)return;
+ let body='';
+ if(t.kind==='drag'||t.kind==='pick'){
+  body=`<p><b>${t.prompt}</b></p><div class="lab-drop" id="labDrop" ondragover="event.preventDefault()" ondrop="labDropAnswer(event)">⬇️ ${t.kind==='drag'?'Перетащи ответ сюда':'Выбери правильную карточку'}</div><div class="lab-options">${t.options.map((x,i)=>`<button class="lab-chip" draggable="true" ondragstart="event.dataTransfer.setData('text/plain',${JSON.stringify(x)})" onclick="labChoose(${JSON.stringify(x)})">${x}</button>`).join('')}</div>`;
+ } else if(t.kind==='sort'){
+  body=`<p><b>${t.prompt}</b></p><div class="lab-options">${t.items.map(([w])=>`<button class="lab-chip" onclick="labSelectWord(${JSON.stringify(w)})">${w}</button>`).join('')}</div><p class="lab-hint" id="labSelectedWord">Сначала выбери слово.</p><div class="lab-grid">${t.bins.map(([label,key])=>`<button class="lab-bin" onclick="labPutWord('${key}')"><b>${label}</b><span>${Object.entries(labAssignments).filter(([w,k])=>k===key).map(([w])=>`<span class="lab-token">${w}</span>`).join('')}</span></button>`).join('')}</div>`;
+ } else if(t.kind==='match'){
+  body=`<p><b>Сопоставь каждую величину с единицей измерения.</b></p>${t.pairs.map(([a,b],i)=>`<div class="lab-row"><b>${a}</b><select aria-label="Единица для ${a}" id="labMatch${i}"><option value="">Выбери единицу</option>${t.pairs.map(x=>`<option value="${x[1]}">${x[1]}</option>`).join('')}</select></div>`).join('')}`;
+ } else if(t.kind==='order'){
+  body=`<p><b>${t.title.includes('История')?'От раннего события к позднему.':'От первого шага алгоритма к последнему.'}</b></p><div id="labOrderList">${labOrder.map((x,i)=>`<div class="lab-row"><span>${i+1}. ${x}</span><button class="secondary" onclick="moveLabItem(${i},-1)" ${i===0?'disabled':''}>↑</button><button class="secondary" onclick="moveLabItem(${i},1)" ${i===labOrder.length-1?'disabled':''}>↓</button></div>`).join('')}</div>`;
+ }
+ root.innerHTML=`<div class="lab-panel"><div class="muted">ИНТЕРАКТИВНОЕ ИСПЫТАНИЕ</div><h3>${t.title}</h3><p class="lab-hint">${t.hint}</p>${body}<div class="lab-actions"><button class="primary" onclick="checkInteractiveLab()">Проверить</button><button class="secondary" onclick="startInteractiveLab()">Заново</button></div><p class="lab-status" id="labStatus" aria-live="polite"></p></div>`;
+}
+function labChoose(v){labSelected=v;document.querySelectorAll('#interactiveLab .lab-chip').forEach(b=>b.classList.toggle('selected',b.textContent===v));const d=$('labDrop');if(d)d.textContent='Выбрано: '+v+' — нажми «Проверить» или перетащи в ячейку.';}
+function labDropAnswer(e){e.preventDefault();const v=e.dataTransfer.getData('text/plain');labSelected=v;$('labDrop').textContent='Ответ: '+v;}
+function labSelectWord(w){labSelected=w;const el=$('labSelectedWord');if(el)el.textContent='Выбрано слово: '+w+'. Теперь нажми корзину.';}
+function labPutWord(key){if(!labSelected)return;labAssignments[labSelected]=key;labSelected=null;renderInteractiveLab();}
+function moveLabItem(i,delta){const j=i+delta;if(j<0||j>=labOrder.length)return;[labOrder[i],labOrder[j]]=[labOrder[j],labOrder[i]];renderInteractiveLab();}
+function checkInteractiveLab(){
+ const t=LAB_TASKS[labSubject];let ok=false,detail='';
+ if(t.kind==='drag'||t.kind==='pick'){ok=labSelected===t.answer;detail=ok?'Верно! ':'Пока не получилось. ';}
+ else if(t.kind==='sort'){ok=t.items.every(([w,k])=>labAssignments[w]===k);detail=ok?'Все слова распределены правильно. ':'Проверь, все ли слова попали в нужные группы. ';}
+ else if(t.kind==='match'){ok=t.pairs.every(([a,b],i)=>$('labMatch'+i)?.value===b);detail=ok?'Все пары соединены правильно. ':'Есть несовпадения — проверь единицы измерения. ';}
+ else if(t.kind==='order'){ok=labOrder.every((x,i)=>x===t.answer[i]);detail=ok?'Порядок правильный. ':'Попробуй изменить порядок стрелками. ';}
+ const status=$('labStatus');if(status)status.textContent=(ok?'🌟 Отлично! ':'💡 '+detail)+(ok?t.explain:'Попробуй ещё раз — подсказка: '+t.explain);
+ if(ok&&!labTaskDone){labTaskDone=true;coins+=10;xp+=15;done++;put('coins',coins);put('xp',xp);put('done',done);refresh();}
+}
+
+function renderQ(){let q=current[qi%current.length];$('quizmeta').textContent=lastSubject+' · Вопрос '+(qi+1)+' из '+sessionLimit;$('question').textContent=q[0];$('feedback').textContent='';$('next').style.display='none';$('next').textContent='Дальше →';$('next').onclick=nextQuestion;$('questionDraft').value=get(questionDraftKey(),'');$('draftStatus').textContent='Сохраняется автоматически';$('answers').innerHTML=q[1].map(a=>`<button class="choice" onclick="answer(this,${JSON.stringify(a).replace(/"/g,'&quot;')})">${a}</button>`).join('');speakText(q[0]);}
+function answer(btn,val){if(document.querySelector('.choice.correct,.choice.wrong'))return;let q=current[qi%current.length];let ok=val===q[2];document.querySelectorAll('.choice').forEach(b=>{if(b.textContent===q[2])b.classList.add('correct');b.disabled=true;});if(!ok)btn.classList.add('wrong');const praise=['Блестяще! Ты отлично справился! 🌟','Ура! Верный ответ! Так держать! 🚀','Здорово! Видно, что ты стараешься! 🏅','Супер! Ещё один шаг к новым знаниям!'];const support=['Ничего страшного — ошибаться можно, так мы учимся! Давай разберём вместе. 💛','Не сдавайся! Попробуй запомнить объяснение, в следующий раз получится! 🌱','Ты молодец, что попробовал! Ошибка — это подсказка, чему научиться дальше. 💪'];const msg=(ok?praise[Math.floor(Math.random()*praise.length)]+' +10 монет 🪙 ':'Не получилось — но это не страшно! '+support[Math.floor(Math.random()*support.length)]+' Правильный ответ: '+q[2]+'. ')+q[3]+(q[4]?' Понятие: '+q[4]:'');$('feedback').textContent=msg;speakText(msg);if(ok){coins+=10;xp+=20;}else{xp+=5;}done++;dailyCount=Math.min(5,dailyCount+1);put('dailyCount',dailyCount);put('coins',coins);put('done',done);put('xp',xp);refresh();$('next').style.display='inline-block';}
+function nextQuestion(){qi++;if(qi>=sessionLimit){$('question').textContent='🎉 Тренировка завершена!';$('answers').innerHTML='<p class="muted">Ты отлично поработал! Отдохни, а потом возвращайся за новыми открытиями. 💛</p>';$('feedback').textContent=`Выполнено вопросов: ${sessionLimit}. Награды сохранены на устройстве.`;$('next').textContent='К предметам';$('next').onclick=()=>{ $('next').textContent='Дальше →';$('next').onclick=nextQuestion;show('subjects');};speakText('Тренировка завершена! Ты большой молодец! Спасибо за старание!');return;}if(qi%current.length===0)current=shuffledCopy(current);renderQ();}
+function saveNote(){let t=$('note').value.trim();if(!t)return;notes.unshift(t);put('notes',notes);$('note').value='';renderNotes();}
+function renderNotes(){$('notes').innerHTML=notes.length?notes.map((n,i)=>`<div class="card listitem">${i+1}. ${escapeHtml(n)}</div>`).join(''):'<div class="empty">Заметок пока нет. Создай первую!</div>';}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function saveGoal(){put('goal',$('goal').value);$('goalstatus').textContent='Цель сохранена на этом устройстве: '+$('goal').value;}
+
+function renderBadges(){const defs=[['🌱','Первый шаг','Дай первый правильный ответ',done>=1],['⭐','Десятка','Ответь на 10 вопросов',done>=10],['🏅','Знаток','Ответь на 25 вопросов',done>=25],['🏆','Мастер знаний','Ответь на 50 вопросов',done>=50],['💎','Коллекционер','Накопи 200 монет',coins>=200]];$('badges').innerHTML=defs.map(x=>`<div class="achievement ${x[3]?'':'locked'}"><div class="medal">${x[0]}</div><div><b>${x[1]} ${x[3]?'✓':'🔒'}</b><small>${x[2]}</small></div></div>`).join('');}
+function validateQuestionBanks(){
+ const banks=[['ступенчатый банк',QB],['банк по классам',GRADE_BANK],['татарский банк',TATAR_BANK]];let total=0,issues=[];
+ banks.forEach(([name,bank])=>Object.entries(bank).forEach(([gradeKey,subjects])=>Object.entries(subjects).forEach(([subject,questions])=>questions.forEach((q,index)=>{
+   total++;if(!Array.isArray(q)||q.length<4||q.length>5||!Array.isArray(q[1])||q[1].length!==4||new Set(q[1]).size!==4||!q[1].includes(q[2])||!String(q[3]||'').trim()||(q.length===5&&!String(q[4]||'').trim()))issues.push(`${name}: ${gradeKey}/${subject}, вопрос ${index+1}`);
+ }))));
+ if(issues.length)console.warn('Проверка банка вопросов: найдены ошибки',issues);else console.info(`Проверка банка вопросов: ${total} заданий; структура и совпадение правильных ответов с вариантами проверены.`);
+ return {total,issues};
+}
+(function init(){validateQuestionBanks();sessionLimit=get('sessionLimit',20);coins=get('coins',100);done=get('done',0);notes=get('notes',[]);grade=get('grade',5);hero=get('hero','🧑‍🚀');dailyCount=get('dailyCount',0);dailyClaimed=get('dailyClaimed',false);dailyDate=get('dailyDate','');$('gradeSelect').value=String(grade);$('avatarBig').textContent=hero;refresh();renderSubjects();let g=get('goal','');if(g)$('goal').value=g;['voiceEnabled','voiceLang','voiceChoice','voiceRate'].forEach(id=>$(id)?.addEventListener('change',saveVoiceSettings));})();
+
+// Parent-managed visibility settings: hidden features disappear from the child's UI.
+const CHILD_FEATURES = [
+ ['subjects','📚 Предметы'],['daily','⭐ Урок дня'],['olymp','🏆 Олимпиады'],
+ ['notebook','📒 Тетрадь'],['rewards','🎁 Награды'],['character','🧑‍🚀 Герой'],
+ ['chat','💬 Чат'],['world','🪐 Игровой мир']
+];
+function childTileSettings(){return get('childTiles',Object.fromEntries(CHILD_FEATURES.map(x=>[x[0],true])));}
+function renderTileControls(){
+ const settings=childTileSettings(),box=$('tileControls');if(!box)return;
+ box.innerHTML=CHILD_FEATURES.map(([id,label])=>`<label class="tile-toggle"><input type="checkbox" ${settings[id]!==false?'checked':''} onchange="setChildTile('${id}',this.checked)"><span>${label}</span></label>`).join('');
+}
+function setChildTile(id,on){const settings=childTileSettings();settings[id]=!!on;put('childTiles',settings);applyChildTiles();}
+function restoreChildTiles(){put('childTiles',Object.fromEntries(CHILD_FEATURES.map(x=>[x[0],true])));renderTileControls();applyChildTiles();}
+function applyChildTiles(){
+ const settings=childTileSettings();
+ document.querySelectorAll('[data-feature]').forEach(el=>{el.hidden=settings[el.dataset.feature]===false;});
+ document.querySelectorAll('nav button[data-page]').forEach(el=>{el.hidden=settings[el.dataset.page]===false;});
+}
+const originalShow = show;
+show = function(id){
+ const settings=childTileSettings();
+ // Родительский режим фиксирован: навигация ребёнка не может вывести из него.
+ if(parentUnlocked && id!=='parent' && id!=='chat') id='parent';
+ if(id==='parent' && !parentUnlocked){
+   let savedPin=get('parentPin',null);
+   if(!savedPin){
+     const first=prompt('Создайте PIN родителя (4–8 цифр):');
+     if(first===null)return;
+     if(!/^\d{4,8}$/.test(first)){alert('PIN должен содержать 4–8 цифр');return;}
+     const confirmPin=prompt('Повторите PIN-код:');
+     if(confirmPin!==first){alert('PIN-коды не совпали. Попробуйте ещё раз.');return;}
+     put('parentPin',first);savedPin=first;
+   }else{
+     const entered=prompt('Введите PIN родителя:');
+     if(entered!==savedPin){if(entered!==null)alert('Неверный PIN-код');return;}
+   }
+   parentUnlocked=true;document.body.classList.add('parent-locked');
+ }
+ if(!parentUnlocked && id!=='parent' && settings[id]===false)id='home';
+ originalShow(id);
+ if(id==='parent'){renderTileControls();$('voiceEnabled').checked=get('voiceEnabled',true);$('voiceLang').value=get('voiceLang','ru-RU');$('voiceRate').value=String(get('voiceRate',0.95));$('sessionLength').value=String(get('sessionLimit',20));loadDeviceVoices();if($('parentMessageCount'))$('parentMessageCount').textContent=chatMessages.length;if($('parentAttachmentCount'))$('parentAttachmentCount').textContent=chatMessages.filter(x=>x.kind==='file'||x.kind==='audio').length;}
+ if(id==='chat')renderChat();
+ applyChildTiles();
+};
+function exitParentMode(){
+ if(!parentUnlocked)return;
+ parentUnlocked=false;document.body.classList.remove('parent-locked');
+ originalShow('home');applyChildTiles();
+}
+// Local family messenger prototype: text and message counters persist on this device.
+let parentUnlocked=false;
+function changeParentPin(){
+ const oldPin=prompt('Введите текущий PIN-код:');if(oldPin!==get('parentPin','2580')){alert('Неверный PIN');return;}
+ const next=prompt('Задайте новый PIN (4–8 цифр):');
+ if(!next||!/^\\d{4,8}$/.test(next)){alert('PIN должен содержать 4–8 цифр');return;}
+ put('parentPin',next);alert('PIN-код обновлён на этом устройстве.');
+}
+let chatMessages=get('chatMessages',[]);
+let chatMediaStream=null,voiceRecorder=null,voiceChunks=[];
+function safeText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function saveChat(){put('chatMessages',chatMessages);}
+function chatTime(ts){try{return new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function renderChat(){
+ const box=$('chatMessages');if(!box)return;
+ $('messageCount').textContent=chatMessages.length;
+ if(!chatMessages.length){box.innerHTML='<div class="chat-empty">💬<br>Пока нет сообщений.<br>Напиши первое сообщение семье!</div>';return;}
+ box.innerHTML=chatMessages.map(m=>{
+   let body=m.kind==='text'?safeText(m.text):m.kind==='file'?`📎 ${safeText(m.name)} (${safeText(m.size||'файл')})`:m.kind==='audio'?`🎙️ Голосовое сообщение · ${safeText(m.name||'аудио')}`:safeText(m.text||'Сообщение');
+   return `<div class="chat-bubble ${m.mine?'mine':''}">${body}${m.url&&m.kind==='audio'?`<audio controls src="${m.url}" style="display:block;max-width:220px;margin-top:8px"></audio>`:''}<div class="bubble-meta"><span>${m.mine?'Я':'Семья'}</span><span>${chatTime(m.time)}</span><span>✓</span></div></div>`;
+ }).join('');
+ box.scrollTop=box.scrollHeight;
+}
+function sendChatMessage(){
+ const input=$('chatInput'),text=input.value.trim();if(!text)return;
+ chatMessages.push({kind:'text',text,mine:true,time:Date.now()});saveChat();input.value='';renderChat();
+}
+function formatBytes(n){if(n<1024)return n+' Б';if(n<1048576)return (n/1024).toFixed(1)+' КБ';return (n/1048576).toFixed(1)+' МБ';}
+function attachChatFile(file){
+ if(!file)return;
+ chatMessages.push({kind:'file',name:file.name,size:formatBytes(file.size),mine:true,time:Date.now()});
+ saveChat();renderChat();
+ const preview=$('mediaPreview');preview.hidden=false;preview.textContent='Прикреплено: '+file.name+' · '+formatBytes(file.size)+' (локально, без отправки на сервер)';
+ $('chatFile').value='';
+}
+async function toggleVoiceRecord(){
+ const btn=$('recordBtn');
+ if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();btn.textContent='🎙️';return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){alert('Запись аудио недоступна. Проверь разрешение микрофона и поддержку WebView.');return;}
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];
+   voiceRecorder=new MediaRecorder(stream);
+   voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data);};
+   voiceRecorder.onstop=()=>{
+     const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob);
+     chatMessages.push({kind:'audio',name:'Голосовое '+formatBytes(blob.size),url,mine:true,time:Date.now()});
+     renderChat();stream.getTracks().forEach(t=>t.stop());
+     const preview=$('mediaPreview');preview.hidden=false;preview.textContent='Голосовое сообщение записано. Оно доступно в этом сеансе приложения.';
+   };
+   voiceRecorder.start();btn.textContent='⏹️';
+   const preview=$('mediaPreview');preview.hidden=false;preview.textContent='Идёт запись… нажми ⏹️ для завершения.';
+ }catch(err){alert('Нет доступа к микрофону: '+err.message);}
+}
+async function startVideoPreview(){
+ const panel=$('callPanel');panel.hidden=false;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){panel.querySelector('p').textContent='Камера недоступна в этой среде. Проверь разрешение и поддержку WebView.';return;}
+ try{chatMediaStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$('localVideo').srcObject=chatMediaStream;}
+ catch(err){panel.querySelector('p').textContent='Не удалось включить камеру/микрофон: '+err.message;}
+}
+function stopVideoPreview(){
+ if(chatMediaStream){chatMediaStream.getTracks().forEach(t=>t.stop());chatMediaStream=null;}
+ if($('localVideo'))$('localVideo').srcObject=null;
+ if($('callPanel'))$('callPanel').hidden=true;
+}
+window.addEventListener('beforeunload',stopVideoPreview);
+applyChildTiles();
+
+</script></body></html>
