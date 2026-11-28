@@ -1,0 +1,11 @@
+ZNANIE 3D — PROJECT AUDIT
+Дата:
+Sat Nov 28 23:06:28 MSK 2026
+
+=== FILES ===
+./README.md
+./znanie3d-android-v1-5-5-interactive.zip
+./audit/report.txt
+
+=== ARCHIVES ===
+./znanie3d-android-v1-5-5-interactive.zip
