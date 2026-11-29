@@ -290,7 +290,7 @@ input,textarea,select{background:#f7f8fc;border:1px solid #e0e5f0;color:#29385d;
 <script>
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.warn("Не удалось сохранить данные:",k,e);return false}};
 let coins=get('coins',100),done=get('done',0),notes=get('notes',[]),qi=0,current=[],currentSubject='math',lastSubject='Математика',xp=get('xp',0),grade=get('grade',5),hero=get('hero','🧑‍🚀'),dailyCount=get('dailyCount',0),dailyClaimed=get('dailyClaimed',false),dailyDate=get('dailyDate','');
 
 const subjects=[
@@ -897,8 +897,8 @@ const SHOP_ITEMS=[
 {id:"hero_alien",type:"hero",icon:"👽",name:"Пришелец",desc:"Герой из далёкой галактики.",price:220},
 {id:"hero_cyber",type:"hero",icon:"🦾",name:"Кибергерой",desc:"Технологичный защитник знаний.",price:250}
 ];
-function shopOwned(){return get("shopOwned",[]);}
-function shopEquipped(){return get("shopEquipped",{pet:null,outfit:null});}
+function shopOwned(){const value=get("shopOwned",[]);return Array.isArray(value)?value.filter(id=>SHOP_ITEMS.some(item=>item.id===id)):[];}
+function shopEquipped(){const value=get("shopEquipped",{pet:null,outfit:null});if(!value||typeof value!=="object"||Array.isArray(value))return {pet:null,outfit:null};return {pet:SHOP_ITEMS.some(x=>x.id===value.pet&&x.type==="pet")?value.pet:null,outfit:SHOP_ITEMS.some(x=>x.id===value.outfit&&x.type==="outfit")?value.outfit:null};}
 function renderShop(){
  const catalog=$("shopCatalog");if(!catalog)return;$("shopCoins").textContent=coins;
  const owned=shopOwned(),eq=shopEquipped();
