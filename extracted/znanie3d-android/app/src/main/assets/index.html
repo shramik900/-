@@ -190,7 +190,7 @@ input,textarea,select{background:#f7f8fc;border:1px solid #e0e5f0;color:#29385d;
 #quiz .card{background:#fff!important;color:#29385d!important;box-shadow:0 18px 60px #253c7430}
 @media(max-width:520px){main{padding:14px 14px 105px}.daily-hero{padding:22px 18px;min-height:214px}.daily-orbit{right:-46px;opacity:.34;transform:translateY(-50%) scale(.82)}.daily-hero-copy{max-width:90%}.daily-hero p{max-width:235px}.home-context{gap:7px}.context-chip{padding:8px;min-width:90px}.main-nav button{font-size:9px}.main-nav button strong{font-size:21px}}
 @media(min-width:700px){main{padding-top:25px}.home-subject-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style></head><body>
+.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 20px}.shop-item{background:#fff;border:1px solid #e4e9f4;border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px}.shop-icon{font-size:38px;text-align:center;padding:8px;background:#f1f3ff;border-radius:14px}.shop-item h3{font-size:15px;margin:2px 0}.shop-item p{font-size:12px;color:#77819a;margin:0;min-height:32px}.shop-item button{width:100%;margin-top:auto}.shop-wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.shop-inventory{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.shop-chip{background:#f1f3ff;border-radius:12px;padding:9px 12px;font-size:13px}.shop-entry{width:100%;margin:12px 0}@media(max-width:370px){.shop-grid{grid-template-columns:1fr}}</style></head><body>
 <header><div class="header-left"><button class="menu-open" onclick="toggleDrawer(true)">☰</button><div class="brand">🌟 ЗНАНИЕ <span>3D</span></div></div><div class="wallet">🪙 <b id="coins">100</b></div></header><div class="drawer-shade" onclick="toggleDrawer(false)"></div><aside class="side-drawer"><div class="drawer-brand">🌟 ЗНАНИЕ <span>3D</span></div><button class="drawer-link" onclick="drawerGo('home')"><i>🏠</i>Главная</button><button class="drawer-link" onclick="drawerGo('school')"><i>🏫</i>Школа</button><button class="drawer-link" onclick="drawerGo('classes')"><i>🎓</i>Классы</button><button class="drawer-link" onclick="drawerGo('olymp')"><i>🏆</i>Олимпиады</button><button class="drawer-link" onclick="drawerGo('exams')"><i>📝</i>Экзамены</button><button class="drawer-link" onclick="drawerGo('games')"><i>🎮</i>Игры</button><button class="drawer-link" onclick="drawerGo('errors')"><i>🧠</i>Работа над ошибками</button><button class="drawer-link" onclick="drawerGo('notebook')"><i>📒</i>Блокнот</button><button class="drawer-link" onclick="drawerGo('settings')"><i>⚙️</i>Настройки</button><button class="drawer-link" onclick="drawerGo('parent')"><i>👨‍👩‍👧</i>Родительский кабинет</button></aside>
 <main>
 <section id="home" class="screen active"><div class="daily-hero"><div class="daily-hero-copy"><span class="daily-kicker">ТВОЯ ВСЕЛЕННАЯ ЗНАНИЙ</span><h1>Каждый день —<br>новое открытие ✨</h1><p>Маленький шаг сегодня — большой результат завтра.</p><div class="daily-hero-actions"><button class="daily-start" onclick="startDaily()">Начать занятие <span>→</span></button><span class="daily-goal-chip">🎯 5 вопросов в день</span></div></div><div class="daily-orbit"><span class="orbit-star">✦</span><span class="orbit-planet">🪐</span><span class="orbit-dot"></span></div></div><div class="home-context"><div class="context-chip"><small>📍 Где я</small><b>Моя школа</b></div><div class="context-chip"><small>🎓 Мой класс</small><select id="gradeSelect" onchange="changeGrade(this.value)" style="margin:3px 0 0;padding:5px 7px;font-size:13px"><option value="1">1 класс</option><option value="2">2 класс</option><option value="3">3 класс</option><option value="4">4 класс</option><option value="5">5 класс</option><option value="6">6 класс</option><option value="7">7 класс</option><option value="8">8 класс</option><option value="9">9 класс</option><option value="10">10 класс</option><option value="11">11 класс</option></select></div><div class="context-chip"><small>📚 Предмет</small><select id="homeSubjectSelect" onchange="openHomeSubject(this.value)" style="margin:3px 0 0;padding:5px 7px;font-size:13px"><option value="">Выбери предмет</option></select></div></div><div class="profile-strip"><button class="avatar-big" id="avatarBig" onclick="show('character')">🧑‍🚀</button><div class="profile-info"><b>Юный исследователь</b><small>Уровень <span id="profileLevel">1</span> · <span id="profileXp">0 XP</span></small><div class="xp-track"><i id="xpbar"></i></div></div><button class="secondary profile-edit" onclick="show('character')">Герой</button></div><div class="card" id="dailyMissionCard" style="margin:14px 0;padding:16px;background:linear-gradient(135deg,#edf4ff,#f3efff);color:#23365d;border:1px solid #dce6ff">
@@ -208,7 +208,7 @@ input,textarea,select{background:#f7f8fc;border:1px solid #e0e5f0;color:#29385d;
  <button class="back" onclick="show('home')">← На главную</button>
  <div class="section-title">🧑‍🚀 Мой герой</div>
  <div class="character-stage"><div class="character-glow"></div><div id="characterPreview">🧑‍🚀</div><h2>Выбери своего исследователя</h2><p class="muted">Персонаж будет сопровождать тебя в путешествии по учебным мирам.</p></div>
- <div class="section-title">Коллекция героев</div>
+ <button class="primary shop-entry" onclick="show('shop')">🛍️ Лавка костюмов и питомцев</button><div class="section-title">Коллекция героев</div>
  <div class="hero-choices">
   <button onclick="setHero('🧑‍🚀')">🧑‍🚀<small>Космонавт</small></button><button onclick="setHero('👩‍🚀')">👩‍🚀<small>Космонавтка</small></button>
   <button onclick="setHero('🧙')">🧙<small>Маг знаний</small></button><button onclick="setHero('🦸')">🦸<small>Супергерой</small></button>
@@ -240,8 +240,8 @@ input,textarea,select{background:#f7f8fc;border:1px solid #e0e5f0;color:#29385d;
  <div class="level-row"><div class="level-icon locked">3</div><div><b>Лес открытий</b><small>Откроется после 5 ответов</small></div><span class="lock">🔒</span></div>
 </section>
 <section id="subjects" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">📚 Учебные миры</div><p class="muted">Предметы и задания для выбранного класса.</p><button class="secondary" onclick="show('curriculum')">📘 Темы моей программы</button> <button class="secondary" onclick="show('glossary')">📚 Словарь терминов</button><div id="subjectlist"></div></section>
-<section id="rewards" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🎁 Сундук исследователя</div><div class="card reward-chest"><div class="chest-emoji">🧰</div><h2>Твои достижения</h2><p class="muted">Монеты начисляются за правильные ответы. Продолжай учиться, чтобы открыть новые награды.</p><div class="statrow"><div class="stat"><b id="rewardCoins">100</b><small>монет</small></div><div class="stat"><b id="rewardAnswers">0</b><small>ответов</small></div><div class="stat"><b id="rewardLevel">1</b><small>уровень</small></div></div></div><div id="badges"></div></section>
-<section id="quiz" class="screen"><button class="back" onclick="show('subjects')">← Предметы</button><div class="card"><div class="muted" id="quizmeta">Тренировка</div><h2 id="question">Вопрос</h2><button class="secondary" type="button" onclick="speakCurrentQuestion()">🔊 Прочитать вопрос</button><button class="primary" type="button" onclick="startInteractiveLab()">🎮 Интерактивная лаборатория</button><div id="interactiveLab" style="display:none"></div><details class="scratchpad"><summary>✏️ Маленький черновик</summary><textarea id="questionDraft" rows="3" placeholder="Черновые вычисления, формулы или мысли…" oninput="saveQuestionDraft()"></textarea><div class="draft-actions"><small id="draftStatus" class="muted">Сохраняется автоматически</small><button class="secondary" type="button" onclick="clearQuestionDraft()">Очистить</button><button class="secondary" type="button" onclick="copyDraftToNotebook()">В тетрадь</button></div></details><div id="answers"></div><p id="feedback" class="muted"></p><button id="next" class="primary" style="display:none" onclick="nextQuestion()">Дальше →</button></div></section>
+<section id="rewards" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🎁 Сундук исследователя</div><div class="card reward-chest"><div class="chest-emoji">🧰</div><h2>Твои достижения</h2><p class="muted">Монеты начисляются за правильные ответы. Продолжай учиться, чтобы открыть новые награды.</p><div class="statrow"><div class="stat"><b id="rewardCoins">100</b><small>монет</small></div><div class="stat"><b id="rewardAnswers">0</b><small>ответов</small></div><div class="stat"><b id="rewardLevel">1</b><small>уровень</small></div></div></div><div id="badges"></div><button class="primary shop-entry" onclick="show('shop')">🛍️ Открыть игровую лавку</button></section>
+<section id="shop" class="screen"><button class="back" onclick="show('rewards')">← К наградам</button><div class="section-title">🛍️ Лавка исследователя</div><div class="card shop-wallet"><h2>🪙 <span id="shopCoins">100</span> монет</h2><p class="muted">Покупай питомцев, костюмы и героев за игровые монеты. Реальных платежей нет.</p></div><div class="section-title">Коллекция предметов</div><div id="shopCatalog" class="shop-grid"></div><div class="card"><b>🎒 Моя коллекция</b><div id="shopInventory" class="shop-inventory"></div></div></section><section id="quiz" class="screen"><button class="back" onclick="show('subjects')">← Предметы</button><div class="card"><div class="muted" id="quizmeta">Тренировка</div><h2 id="question">Вопрос</h2><button class="secondary" type="button" onclick="speakCurrentQuestion()">🔊 Прочитать вопрос</button><button class="primary" type="button" onclick="startInteractiveLab()">🎮 Интерактивная лаборатория</button><div id="interactiveLab" style="display:none"></div><details class="scratchpad"><summary>✏️ Маленький черновик</summary><textarea id="questionDraft" rows="3" placeholder="Черновые вычисления, формулы или мысли…" oninput="saveQuestionDraft()"></textarea><div class="draft-actions"><small id="draftStatus" class="muted">Сохраняется автоматически</small><button class="secondary" type="button" onclick="clearQuestionDraft()">Очистить</button><button class="secondary" type="button" onclick="copyDraftToNotebook()">В тетрадь</button></div></details><div id="answers"></div><p id="feedback" class="muted"></p><button id="next" class="primary" style="display:none" onclick="nextQuestion()">Дальше →</button></div></section>
 <section id="olymp" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">🏆 Олимпиады · <span id="olympGrade">5</span> класс</div><p class="muted">Выбери олимпиаду. Внутри откроются только те предметы, которые проводятся в ней и доступны для выбранного класса.</p><div id="olympCatalog" class="olymp-catalog"></div><div id="olympSubjects"></div><div class="card"><h3>⚡ Блиц-турнир</h3><p class="muted">Пять быстрых вопросов на скорость и точность.</p><button class="secondary" onclick="startDaily()">Начать блиц</button></div><div class="card"><h3 id="examTitle">📝 Подготовка к экзаменам</h3><p id="examDescription" class="muted">Подбор тренировочного режима по классу.</p><button class="primary" onclick="startExam()">Начать подготовку</button></div></section>
 <section id="glossary" class="screen"><button class="back" onclick="show('subjects')">← К предметам</button><div class="section-title">📚 Словарь терминов</div><p class="muted">Краткие определения для повторения. Термины соответствуют учебным темам тренажёра.</p><input id="glossarySearch" placeholder="Найти термин…" oninput="renderGlossary(this.value)"><div id="glossaryList"></div></section>
 <section id="notebook" class="screen"><button class="back" onclick="show('home')">← Назад</button><div class="section-title">📒 Моя тетрадь</div><div class="card"><p class="muted">Запиши важную мысль, формулу или ошибку, к которой хочешь вернуться.</p><textarea id="note" placeholder="Моя заметка..."></textarea><button class="primary" onclick="saveNote()">Сохранить заметку</button></div><div id="notes"></div></section>
@@ -748,14 +748,14 @@ function toggleDrawer(open){document.body.classList.toggle('drawer-open',!!open)
  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
  $(id).classList.add('active');
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
- if(id==='home')renderHomeSubjects();if(id==='classes'&&$('classPageSelect'))$('classPageSelect').value=String(grade);if(id==='errors')renderErrorList();if(id==='subjects')renderSubjects();if(id==='olymp')renderOlympiadCatalog();if(id==='glossary')renderGlossary('');if(id==='notebook')renderNotes();if(id==='parent')refresh();
+ if(id==='shop')renderShop();if(id==='home')renderHomeSubjects();if(id==='classes'&&$('classPageSelect'))$('classPageSelect').value=String(grade);if(id==='errors')renderErrorList();if(id==='subjects')renderSubjects();if(id==='olymp')renderOlympiadCatalog();if(id==='glossary')renderGlossary('');if(id==='notebook')renderNotes();if(id==='parent')refresh();
  if(id==='curriculum')renderCurriculum();if(id==='world')renderWorld();if(id==='games')renderGameTickets();
 }
 function changeGrade(v){
  grade=Math.max(1,Math.min(11,parseInt(v,10)||5));put('grade',grade);
  $('gradeSelect').value=String(grade);if($('classPageSelect'))$('classPageSelect').value=String(grade);$('worldGrade').textContent=grade;renderHomeSubjects();renderSubjects();renderWorld();if($('olymp').classList.contains('active'))renderOlympiadCatalog();$('examDescription').textContent='Задания подобраны для '+grade+' класса.';
 }
-function setHero(v){hero=v;put('hero',hero);$('avatarBig').textContent=hero;$('characterPreview').textContent=hero;}
+function setHero(v){const locked=SHOP_ITEMS.find(x=>x.type==="hero"&&x.icon===v);if(locked&&!shopOwned().includes(locked.id)){alert("Этот герой пока закрыт. Открой его в лавке!");return;}hero=v;put("hero",hero);$("avatarBig").textContent=hero;$("characterPreview").textContent=hero;}
 
 function renderGameTickets(){
  const box=$('gameTickets');if(!box)return;
@@ -876,6 +876,36 @@ function renderParentActivity(){const box=$('parentActivityHistory');if(!box)ret
 function exportParentReport(){const h=get('studyHistory',[]),data={createdAt:new Date().toISOString(),grade,done,coins,xp,dailyGoal:get('goal',''),dailyLimit:get('dailyStudyLimit',0),todayStudySeconds:studySecondsToday(),history:h};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='znanie3d-parent-report.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function clearStudyHistory(){if(!confirm('Очистить историю ответов и учёт времени занятий?'))return;put('studyHistory',[]);put(studySecondsKey(),0);renderParentActivity();}
 
+
+const SHOP_ITEMS=[
+{id:"pet_dragon",type:"pet",icon:"🐉",name:"Дракончик",desc:"Огненный спутник для открытий.",price:120},
+{id:"pet_owl",type:"pet",icon:"🦉",name:"Мудрая сова",desc:"Помогает замечать детали.",price:90},
+{id:"pet_fox",type:"pet",icon:"🦊",name:"Полярный лис",desc:"Питомец смелого исследователя.",price:100},
+{id:"outfit_star",type:"outfit",icon:"🌟",name:"Звёздный плащ",desc:"Космический образ героя.",price:150},
+{id:"outfit_rainbow",type:"outfit",icon:"🌈",name:"Радужный костюм",desc:"Яркий наряд на каждый день.",price:130},
+{id:"outfit_crown",type:"outfit",icon:"👑",name:"Корона знаний",desc:"Аксессуар отличника.",price:180},
+{id:"hero_alien",type:"hero",icon:"👽",name:"Пришелец",desc:"Герой из далёкой галактики.",price:220},
+{id:"hero_cyber",type:"hero",icon:"🦾",name:"Кибергерой",desc:"Технологичный защитник знаний.",price:250}
+];
+function shopOwned(){return get("shopOwned",[]);}
+function shopEquipped(){return get("shopEquipped",{pet:null,outfit:null});}
+function renderShop(){
+ const catalog=$("shopCatalog");if(!catalog)return;$("shopCoins").textContent=coins;
+ const owned=shopOwned(),eq=shopEquipped();
+ catalog.innerHTML=SHOP_ITEMS.map(x=>{const has=owned.includes(x.id),active=x.type==="hero"?hero===x.icon:eq[x.type]===x.id;const action=has?(x.type==="hero"?"setHero("+JSON.stringify(x.icon)+")":"equipShopItem("+JSON.stringify(x.id)+")"):"buyShopItem("+JSON.stringify(x.id)+")";const label=has?(active?"✓ Используется":"Надеть"):"🪙 "+x.price+" · Купить";return '<article class="shop-item"><div class="shop-icon">'+x.icon+'</div><h3>'+x.name+'</h3><p>'+x.desc+'</p><button class="'+(has?"secondary":"primary")+'" onclick="'+action+'" '+(active?"disabled":"")+'>'+(active?"✓ Надето":label)+'</button></article>';}).join("");
+ $("shopInventory").innerHTML=owned.length?owned.map(id=>{const x=SHOP_ITEMS.find(z=>z.id===id);return x?'<span class="shop-chip">'+x.icon+" "+x.name+'</span>':""}).join(""):'<span class="muted">Пока пусто. Купи первый предмет!</span>';
+}
+function buyShopItem(id){
+ const item=SHOP_ITEMS.find(x=>x.id===id);if(!item)return;const owned=shopOwned();
+ if(owned.includes(id)){alert("Этот предмет уже есть в коллекции.");return;}
+ if(coins<item.price){alert("Не хватает монет. Продолжай учиться!");return;}
+ if(!confirm("Купить «"+item.name+"» за "+item.price+" монет?"))return;
+ coins-=item.price;put("coins",coins);owned.push(id);put("shopOwned",owned);
+ if(item.type==="hero"){hero=item.icon;put("hero",hero);$("avatarBig").textContent=hero;$("characterPreview").textContent=hero;}else equipShopItem(id);
+ refresh();renderShop();
+}
+function equipShopItem(id){const item=SHOP_ITEMS.find(x=>x.id===id);if(!item||!shopOwned().includes(id)||item.type==="hero")return;const eq=shopEquipped();eq[item.type]=id;put("shopEquipped",eq);renderShop();}
+
 function renderBadges(){const defs=[['🌱','Первый шаг','Дай первый правильный ответ',done>=1],['⭐','Десятка','Ответь на 10 вопросов',done>=10],['🏅','Знаток','Ответь на 25 вопросов',done>=25],['🏆','Мастер знаний','Ответь на 50 вопросов',done>=50],['💎','Коллекционер','Накопи 200 монет',coins>=200]];$('badges').innerHTML=defs.map(x=>`<div class="achievement ${x[3]?'':'locked'}"><div class="medal">${x[0]}</div><div><b>${x[1]} ${x[3]?'✓':'🔒'}</b><small>${x[2]}</small></div></div>`).join('');}
 function validateQuestionBanks(){
  const banks=[['ступенчатый банк',QB],['банк по классам',GRADE_BANK],['татарский банк',TATAR_BANK]];let total=0,issues=[];
@@ -890,7 +920,7 @@ function validateQuestionBanks(){
 // Parent-managed visibility settings: hidden features disappear from the child's UI.
 const CHILD_FEATURES = [
  ['subjects','📚 Предметы'],['daily','⭐ Урок дня'],['olymp','🏆 Олимпиады'],
- ['notebook','📒 Тетрадь'],['rewards','🎁 Награды'],['character','🧑‍🚀 Герой'],
+ ['notebook','📒 Тетрадь'],['rewards','🎁 Награды'],['shop','🛍️ Лавка'],['character','🧑‍🚀 Герой'],
  ['chat','💬 Чат'],['world','🪐 Игровой мир']
 ];
 function childTileSettings(){return get('childTiles',Object.fromEntries(CHILD_FEATURES.map(x=>[x[0],true])));}
@@ -940,7 +970,7 @@ show = function(id){
 function resetLearningProgress(){
  if(!confirm('Сбросить ответы, опыт, монеты, историю и список ошибок? Настройки и вопросы останутся.'))return;
  coins=100;done=0;xp=0;dailyCount=0;dailyClaimed=false;
- ['coins','done','xp','dailyCount','dailyClaimed','dailyCorrect','dailyXp','mistakes','studyHistory','learningStreak','lastLearningDate',studySecondsKey()].forEach(k=>localStorage.removeItem(k));
+ ['coins','done','xp','dailyCount','dailyClaimed','dailyCorrect','dailyXp','shopOwned','shopEquipped','mistakes','studyHistory','learningStreak','lastLearningDate',studySecondsKey()].forEach(k=>localStorage.removeItem(k));
  refresh();renderErrorList();alert('Учебный прогресс сброшен.');
 }
 function clearFamilyChat(){
