@@ -8,7 +8,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:label="Знание" android:usesCleartextTraffic="false">
+        android:label="Знание" android:icon="@drawable/ic_launcher" android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
