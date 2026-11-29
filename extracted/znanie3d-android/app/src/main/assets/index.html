@@ -711,12 +711,20 @@ function startExam(){
  if(grade>=10){startQuiz('rus','Тренировка ЕГЭ · русский язык');return;}
  startQuiz('math','Экзаменационная тренировка · базовый уровень');
 }
+function localLearningDate(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return y+'-'+m+'-'+d;}
+function recordLearningDay(){
+ const today=localLearningDate(),last=get('lastLearningDate','');
+ if(last===today)return;
+ const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+ const streak=last===localLearningDate(yesterday)?(Number(get('learningStreak',0))||0)+1:1;
+ put('learningStreak',streak);put('lastLearningDate',today);
+}
 function refresh(){
  ensureDaily();
  $('coins').textContent=coins;$('done').textContent=done;$('pdone').textContent=done;$('pcoins').textContent=coins;
  const level=1+Math.floor(xp/100);const xpIn=xp%100;
  $('level').textContent=level;$('profileLevel').textContent=level;$('rewardLevel').textContent=level;
- $('rewardCoins').textContent=coins;$('rewardAnswers').textContent=done;$('streak').textContent='1 🔥';
+ $('rewardCoins').textContent=coins;$('rewardAnswers').textContent=done;$('streak').textContent=(get('learningStreak',0)||0)+' 🔥';
  $('dailybar').style.width=Math.min(100,(done%5)*20)+'%';$('profileXp').textContent=xp+' XP';$('xpbar').style.width=xpIn+'%';
  $('avatarBig').textContent=hero;$('characterPreview').textContent=hero;$('gradeSelect').value=String(grade);$('missionStatus').textContent=dailyCount+'/5';$('missionbar').style.width=Math.min(100,dailyCount*20)+'%';$('missionClaim').disabled=dailyCount<5||dailyClaimed;$('missionClaim').textContent=dailyClaimed?'Бонус получен ✓':'Забрать 30 монет';$('examTitle').textContent=grade===9?'📝 Подготовка к ОГЭ':grade>=10?'🎓 Подготовка к ЕГЭ':'📝 Учебная тренировка';$('examDescription').textContent=grade===9?'Тренировочный режим для повторения тем 9 класса.':grade>=10?'Тренировочный режим для систематизации тем 10–11 классов.':'Закрепление школьных тем выбранного класса.';
  $('worldGrade').textContent=grade;
@@ -838,7 +846,7 @@ function checkInteractiveLab(){
 }
 
 function renderQ(){let q=current[qi%current.length];$('quizmeta').textContent=lastSubject+' · Вопрос '+(qi+1)+' из '+sessionLimit;$('question').textContent=q[0];$('feedback').textContent='';$('next').style.display='none';$('next').textContent='Дальше →';$('next').onclick=nextQuestion;$('questionDraft').value=get(questionDraftKey(),'');$('draftStatus').textContent='Сохраняется автоматически';$('answers').innerHTML=q[1].map(a=>`<button class="choice" onclick="answer(this,${JSON.stringify(a).replace(/"/g,'&quot;')})">${a}</button>`).join('');speakText(q[0]);}
-function answer(btn,val){if(document.querySelector('.choice.correct,.choice.wrong'))return;let q=current[qi%current.length];let ok=val===q[2];recordStudyAnswer(q,ok);document.querySelectorAll('.choice').forEach(b=>{if(b.textContent===q[2])b.classList.add('correct');b.disabled=true;});if(!ok)btn.classList.add('wrong');const praise=['Блестяще! Ты отлично справился! 🌟','Ура! Верный ответ! Так держать! 🚀','Здорово! Видно, что ты стараешься! 🏅','Супер! Ещё один шаг к новым знаниям!'];const support=['Ничего страшного — ошибаться можно, так мы учимся! Давай разберём вместе. 💛','Не сдавайся! Попробуй запомнить объяснение, в следующий раз получится! 🌱','Ты молодец, что попробовал! Ошибка — это подсказка, чему научиться дальше. 💪'];const msg=(ok?praise[Math.floor(Math.random()*praise.length)]+' +10 монет 🪙 ':'Не получилось — но это не страшно! '+support[Math.floor(Math.random()*support.length)]+' Правильный ответ: '+q[2]+'. ')+q[3]+(q[4]?' Понятие: '+q[4]:'');$('feedback').textContent=msg;speakText(msg);if(ok){coins+=10;xp+=20;}else{xp+=5;const mistakes=get('mistakes',[]);mistakes.unshift({subject:lastSubject,question:q[0],note:'Правильный ответ: '+q[2]+'. '+q[3],createdAt:Date.now()});put('mistakes',mistakes.slice(0,100));}done++;dailyCount=Math.min(5,dailyCount+1);put('dailyCount',dailyCount);put('coins',coins);put('done',done);put('xp',xp);refresh();$('next').style.display='inline-block';}
+function answer(btn,val){if(document.querySelector('.choice.correct,.choice.wrong'))return;let q=current[qi%current.length];let ok=val===q[2];recordStudyAnswer(q,ok);document.querySelectorAll('.choice').forEach(b=>{if(b.textContent===q[2])b.classList.add('correct');b.disabled=true;});if(!ok)btn.classList.add('wrong');const praise=['Блестяще! Ты отлично справился! 🌟','Ура! Верный ответ! Так держать! 🚀','Здорово! Видно, что ты стараешься! 🏅','Супер! Ещё один шаг к новым знаниям!'];const support=['Ничего страшного — ошибаться можно, так мы учимся! Давай разберём вместе. 💛','Не сдавайся! Попробуй запомнить объяснение, в следующий раз получится! 🌱','Ты молодец, что попробовал! Ошибка — это подсказка, чему научиться дальше. 💪'];const msg=(ok?praise[Math.floor(Math.random()*praise.length)]+' +10 монет 🪙 ':'Не получилось — но это не страшно! '+support[Math.floor(Math.random()*support.length)]+' Правильный ответ: '+q[2]+'. ')+q[3]+(q[4]?' Понятие: '+q[4]:'');$('feedback').textContent=msg;speakText(msg);if(ok){coins+=10;xp+=20;}else{xp+=5;const mistakes=get('mistakes',[]);mistakes.unshift({subject:lastSubject,question:q[0],note:'Правильный ответ: '+q[2]+'. '+q[3],createdAt:Date.now()});put('mistakes',mistakes.slice(0,100));}done++;recordLearningDay();dailyCount=Math.min(5,dailyCount+1);put('dailyCount',dailyCount);put('coins',coins);put('done',done);put('xp',xp);refresh();$('next').style.display='inline-block';}
 function nextQuestion(){qi++;if(qi>=sessionLimit){stopStudyTimer();$('question').textContent='🎉 Тренировка завершена!';$('answers').innerHTML='<p class="muted">Ты отлично поработал! Отдохни, а потом возвращайся за новыми открытиями. 💛</p>';$('feedback').textContent=`Выполнено вопросов: ${sessionLimit}. Награды сохранены на устройстве.`;$('next').textContent='К предметам';$('next').onclick=()=>{ $('next').textContent='Дальше →';$('next').onclick=nextQuestion;show('subjects');};speakText('Тренировка завершена! Ты большой молодец! Спасибо за старание!');return;}renderQ();}
 function saveNote(){let t=$('note').value.trim();if(!t)return;notes.unshift(t);put('notes',notes);$('note').value='';renderNotes();}
 function renderNotes(){$('notes').innerHTML=notes.length?notes.map((n,i)=>`<div class="card listitem">${i+1}. ${escapeHtml(n)}</div>`).join(''):'<div class="empty">Заметок пока нет. Создай первую!</div>';}
@@ -920,7 +928,7 @@ show = function(id){
 function resetLearningProgress(){
  if(!confirm('Сбросить ответы, опыт, монеты, историю и список ошибок? Настройки и вопросы останутся.'))return;
  coins=100;done=0;xp=0;dailyCount=0;dailyClaimed=false;
- ['coins','done','xp','dailyCount','dailyClaimed','mistakes','studyHistory',studySecondsKey()].forEach(k=>localStorage.removeItem(k));
+ ['coins','done','xp','dailyCount','dailyClaimed','mistakes','studyHistory','learningStreak','lastLearningDate',studySecondsKey()].forEach(k=>localStorage.removeItem(k));
  refresh();renderErrorList();alert('Учебный прогресс сброшен.');
 }
 function clearFamilyChat(){
