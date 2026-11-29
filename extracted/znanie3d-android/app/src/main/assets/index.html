@@ -863,7 +863,7 @@ function exitParentMode(){
  originalShow('home');applyChildTiles();
 }
 // Local family messenger prototype: text and message counters persist on this device.
-let parentUnlocked=false;
+let parentUnlocked=false,studyTimer=null;
 function changeParentPin(){
  const oldPin=prompt('Введите текущий PIN-код:');if(oldPin!==get('parentPin','2580')){alert('Неверный PIN');return;}
  const next=prompt('Задайте новый PIN (4–8 цифр):');
