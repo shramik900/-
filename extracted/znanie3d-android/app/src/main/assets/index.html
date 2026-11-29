@@ -121,10 +121,79 @@ header{position:sticky;top:0;z-index:20;background:#10172fee;backdrop-filter:blu
 .olymp-modal-panel h3,.olymp-modal-panel b{color:#182238}
 .olymp-modal-panel .muted{color:#58657a}
 .olymp-modal-subject{background:#edf2fa!important;color:#182238!important;border:1px solid #cbd5e4!important}
+
+/* ZNANIE 3D — 2027 visual system */
+:root{--bg:#f4f6fc;--panel:#fff;--panel2:#edf1fb;--gold:#ffb84d;--cyan:#5c75ed;--pink:#ed79ae;--text:#202947;--muted:#75809a;--ink:#202947;--line:#e4e9f4;--brand:#586ee8;--shadow:0 12px 32px rgba(43,58,112,.09)}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 85% -5%,#e6eaff 0,transparent 36%),linear-gradient(180deg,#f8f9ff 0%,#f1f4fb 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
+header{position:sticky;top:0;z-index:20;padding:13px max(16px,calc((100vw - 980px)/2));background:#f8f9ffeb;backdrop-filter:blur(18px);border-bottom:1px solid #e8ebf4}
+.brand{font-size:18px;font-weight:950;letter-spacing:-.6px;color:#273456}.brand span{color:#6678ed}
+.menu-open{border:0;background:#fff;color:#35456c;width:40px;height:40px;border-radius:14px;box-shadow:0 4px 14px #253c7415;font-size:19px}
+.wallet{background:#fff;border:1px solid #f3e5c7;padding:9px 13px;border-radius:15px;color:#b8791d;box-shadow:0 4px 14px #253c7410}
+main{max-width:980px;padding:20px 18px 112px}
+.main-nav{background:#ffffffed;border-top:1px solid #e9edf6;box-shadow:0 -8px 30px #253c7410;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:4px;justify-content:center}
+.main-nav button{max-width:150px;border-radius:15px;color:#8892a9;font-size:10px;letter-spacing:.01em;transition:.18s}
+.main-nav button strong{font-size:22px;font-weight:700}
+.main-nav button.active{background:#eef1ff;color:#5269e5}
+.screen.active{animation:screenIn .24s ease-out}
+@keyframes screenIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+.daily-hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;min-height:220px;padding:25px 24px;border-radius:28px;background:linear-gradient(120deg,#293b78 0%,#4e60bd 56%,#8c72dd 100%);color:#fff;box-shadow:0 18px 40px #5367b733;margin:2px 0 18px}
+.daily-hero:before{content:"";position:absolute;z-index:-1;width:260px;height:260px;border:1px solid #ffffff26;border-radius:50%;right:-75px;top:-95px;box-shadow:0 0 0 24px #ffffff0c,0 0 0 50px #ffffff08}
+.daily-hero-copy{max-width:600px;position:relative;z-index:2}
+.daily-kicker{font-size:10px;letter-spacing:1.6px;font-weight:900;color:#cbd4ff}
+.daily-hero h1{font-size:clamp(25px,5vw,36px);line-height:1.08;letter-spacing:-1.2px;margin:9px 0}
+.daily-hero p{font-size:13px;color:#e0e5ff;margin:0 0 18px;max-width:310px}
+.daily-hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.daily-start{border:0;border-radius:14px;background:#fff;color:#344a9b;font-weight:900;padding:12px 16px;box-shadow:0 7px 18px #17265b35}
+.daily-start span{font-size:17px;margin-left:10px}
+.daily-goal-chip{font-size:11px;color:#f1f3ff;background:#ffffff20;border:1px solid #ffffff2c;border-radius:30px;padding:9px 11px}
+.daily-orbit{position:absolute;right:8%;top:50%;transform:translateY(-50%);width:155px;height:155px;border:1px solid #ffffff35;border-radius:50%;display:grid;place-items:center}
+.daily-orbit:before,.daily-orbit:after{content:"";position:absolute;border:1px solid #ffffff30;border-radius:50%;inset:17px}
+.daily-orbit:after{inset:-14px;transform:rotate(35deg) scaleY(.42)}
+.orbit-planet{font-size:68px;filter:drop-shadow(0 10px 12px #17265b55);animation:floatPlanet 5s ease-in-out infinite}
+.orbit-star{position:absolute;right:13px;top:14px;color:#ffe29b;font-size:23px}
+.orbit-dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#ffcf77;right:4px;bottom:25px;box-shadow:0 0 0 6px #ffffff20}
+@keyframes floatPlanet{50%{transform:translateY(-8px) rotate(5deg)}}
+.home-context{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 15px}
+.context-chip{background:#fff;border:1px solid var(--line);border-radius:15px;padding:9px 12px;box-shadow:0 3px 12px #263b7210;flex:1;min-width:100px}
+.context-chip small{color:#8993a8;font-size:10px}.context-chip b{display:block;color:#344365;font-size:12px}
+.context-chip select{border:0;background:transparent;color:#344365;padding:3px 0;margin:0;font-size:12px}
+.profile-strip{display:flex;align-items:center;gap:13px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin:12px 0 20px}
+.avatar-big{width:50px;height:50px;border-radius:17px;background:#eef0ff;border:0;font-size:29px}
+.profile-info{flex:1;min-width:0}.profile-info b{color:#29385d}.profile-info small{color:#7d88a0}
+.xp-track{height:7px;background:#edf0f7;border-radius:20px;margin-top:8px;overflow:hidden}.xp-track i{background:linear-gradient(90deg,#6a7ef1,#a17be9);border-radius:20px}
+.profile-edit{padding:9px 13px;border-radius:12px;background:#eef1ff;color:#586ee8}
+.home-title,.section-title{font-size:19px;font-weight:900;letter-spacing:-.5px;color:#29385d;margin:22px 2px 13px}
+.home-subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.home-subject{border:1px solid #e5e9f3;background:#fff;color:#273656;border-radius:19px;padding:15px;text-align:left;min-height:100px;box-shadow:0 5px 16px #2b3d6c0b;transition:transform .16s,box-shadow .16s}
+.home-subject:active,.tile:active,.olymp-card:active{transform:scale(.98)}
+.home-subject .subject-emoji{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#f0f2ff;font-size:22px;margin-bottom:9px}
+.home-subject b{display:block;font-size:14px;color:#2c3b5d}.home-subject small{display:block;color:#8993a9;font-size:11px;margin-top:4px}
+.statrow{gap:9px;margin-top:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:13px;box-shadow:0 4px 14px #253c7409}.stat b{color:#586ee8;font-size:21px}.stat small{color:#8993a9}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:17px;margin:11px 0;box-shadow:0 5px 18px #263b7209;color:#2b395b}
+.tile{background:#fff;border:1px solid var(--line);border-radius:20px;color:#2b395b;box-shadow:0 7px 18px #263b720d}
+.tile small,.muted{color:#7d89a2}
+.tile .tag{background:#eef1ff;color:#596fe2}
+.primary,.secondary{border-radius:13px;padding:12px 16px;font-weight:850;box-shadow:0 5px 12px #263b7210}
+.primary{background:linear-gradient(135deg,#6579ef,#8c73e6);color:#fff}
+.secondary{background:#eef1ff;color:#5269d9}
+.back{background:#fff;color:#5265ad;border:1px solid #e3e8f4;border-radius:13px}
+input,textarea,select{background:#f7f8fc;border:1px solid #e0e5f0;color:#29385d;border-radius:13px}
+.choice{background:#f5f6fc;border:1px solid #e2e7f2;color:#29385d;border-radius:14px}
+.choice.correct{background:#e5f8ee;border-color:#76d3a2;color:#176744}.choice.wrong{background:#fff0f2;border-color:#f0a0b0;color:#9c304a}
+.olymp-card{border:1px solid #e2e7f2;box-shadow:0 7px 20px #263b7210}
+.drawer-shade{background:#1b244d66;backdrop-filter:blur(3px)}
+.side-drawer{background:#fff;color:#2c395a;box-shadow:15px 0 45px #18264a25}
+.drawer-brand{color:#29385d}.drawer-link{color:#53617f;border-bottom:1px solid #eef0f6}
+.drawer-link:active{background:#eef1ff}
+#quiz.active{background:#e9edf8}
+#quiz .card{background:#fff!important;color:#29385d!important;box-shadow:0 18px 60px #253c7430}
+@media(max-width:520px){main{padding:14px 14px 105px}.daily-hero{padding:22px 18px;min-height:214px}.daily-orbit{right:-46px;opacity:.34;transform:translateY(-50%) scale(.82)}.daily-hero-copy{max-width:90%}.daily-hero p{max-width:235px}.home-context{gap:7px}.context-chip{padding:8px;min-width:90px}.main-nav button{font-size:9px}.main-nav button strong{font-size:21px}}
+@media(min-width:700px){main{padding-top:25px}.home-subject-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body>
 <header><div class="header-left"><button class="menu-open" onclick="toggleDrawer(true)">☰</button><div class="brand">🌟 ЗНАНИЕ <span>3D</span></div></div><div class="wallet">🪙 <b id="coins">100</b></div></header><div class="drawer-shade" onclick="toggleDrawer(false)"></div><aside class="side-drawer"><div class="drawer-brand">🌟 ЗНАНИЕ <span>3D</span></div><button class="drawer-link" onclick="drawerGo('home')"><i>🏠</i>Главная</button><button class="drawer-link" onclick="drawerGo('school')"><i>🏫</i>Школа</button><button class="drawer-link" onclick="drawerGo('classes')"><i>🎓</i>Классы</button><button class="drawer-link" onclick="drawerGo('olymp')"><i>🏆</i>Олимпиады</button><button class="drawer-link" onclick="drawerGo('exams')"><i>📝</i>Экзамены</button><button class="drawer-link" onclick="drawerGo('games')"><i>🎮</i>Игры</button><button class="drawer-link" onclick="drawerGo('errors')"><i>🧠</i>Работа над ошибками</button><button class="drawer-link" onclick="drawerGo('notebook')"><i>📒</i>Блокнот</button><button class="drawer-link" onclick="drawerGo('settings')"><i>⚙️</i>Настройки</button><button class="drawer-link" onclick="drawerGo('parent')"><i>👨‍👩‍👧</i>Родительский кабинет</button></aside>
 <main>
-<section id="home" class="screen active"><div class="home-context"><div class="context-chip"><small>📍 Где я</small><b>Моя школа</b></div><div class="context-chip"><small>🎓 Мой класс</small><select id="gradeSelect" onchange="changeGrade(this.value)" style="margin:3px 0 0;padding:5px 7px;font-size:13px"><option value="1">1 класс</option><option value="2">2 класс</option><option value="3">3 класс</option><option value="4">4 класс</option><option value="5">5 класс</option><option value="6">6 класс</option><option value="7">7 класс</option><option value="8">8 класс</option><option value="9">9 класс</option><option value="10">10 класс</option><option value="11">11 класс</option></select></div><div class="context-chip"><small>📚 Предмет</small><select id="homeSubjectSelect" onchange="openHomeSubject(this.value)" style="margin:3px 0 0;padding:5px 7px;font-size:13px"><option value="">Выбери предмет</option></select></div></div><div class="profile-strip"><button class="avatar-big" id="avatarBig" onclick="show('character')">🧑‍🚀</button><div class="profile-info"><b>Юный исследователь</b><small>Уровень <span id="profileLevel">1</span> · <span id="profileXp">0 XP</span></small><div class="xp-track"><i id="xpbar"></i></div></div><button class="secondary profile-edit" onclick="show('character')">Герой</button></div><div class="home-title">Выбери предмет для занятия</div><div id="homeSubjectGrid" class="home-subject-grid"></div><div class="statrow"><div class="stat"><b id="done">0</b><small>ответов</small></div><div class="stat"><b id="streak">1 🔥</b><small>серия дней</small></div><div class="stat"><b id="level">1</b><small>уровень</small></div></div></section>
+<section id="home" class="screen active"><div class="daily-hero"><div class="daily-hero-copy"><span class="daily-kicker">ТВОЯ ВСЕЛЕННАЯ ЗНАНИЙ</span><h1>Каждый день —<br>новое открытие ✨</h1><p>Маленький шаг сегодня — большой результат завтра.</p><div class="daily-hero-actions"><button class="daily-start" onclick="startDaily()">Начать занятие <span>→</span></button><span class="daily-goal-chip">🎯 5 вопросов в день</span></div></div><div class="daily-orbit"><span class="orbit-star">✦</span><span class="orbit-planet">🪐</span><span class="orbit-dot"></span></div></div><div class="home-context"><div class="context-chip"><small>📍 Где я</small><b>Моя школа</b></div><div class="context-chip"><small>🎓 Мой класс</small><select id="gradeSelect" onchange="changeGrade(this.value)" style="margin:3px 0 0;padding:5px 7px;font-size:13px"><option value="1">1 класс</option><option value="2">2 класс</option><option value="3">3 класс</option><option value="4">4 класс</option><option value="5">5 класс</option><option value="6">6 класс</option><option value="7">7 класс</option><option value="8">8 класс</option><option value="9">9 класс</option><option value="10">10 класс</option><option value="11">11 класс</option></select></div><div class="context-chip"><small>📚 Предмет</small><select id="homeSubjectSelect" onchange="openHomeSubject(this.value)" style="margin:3px 0 0;padding:5px 7px;font-size:13px"><option value="">Выбери предмет</option></select></div></div><div class="profile-strip"><button class="avatar-big" id="avatarBig" onclick="show('character')">🧑‍🚀</button><div class="profile-info"><b>Юный исследователь</b><small>Уровень <span id="profileLevel">1</span> · <span id="profileXp">0 XP</span></small><div class="xp-track"><i id="xpbar"></i></div></div><button class="secondary profile-edit" onclick="show('character')">Герой</button></div><div class="home-title">Выбери предмет для занятия</div><div id="homeSubjectGrid" class="home-subject-grid"></div><div class="statrow"><div class="stat"><b id="done">0</b><small>ответов</small></div><div class="stat"><b id="streak">1 🔥</b><small>серия дней</small></div><div class="stat"><b id="level">1</b><small>уровень</small></div></div></section>
 <section id="school" class="screen"><button class="back" onclick="show(parentUnlocked?'parent':'home')">← Назад</button><div class="section-title">🏫 Моя школа</div><div class="card"><b>Учебное пространство</b><p class="muted">Выбирай класс и предмет. Материалы и задания подстраиваются под школьную программу.</p><button class="primary" onclick="show('classes')">Выбрать класс</button></div><button class="secondary" onclick="show('subjects')">Все предметы</button></section><section id="classes" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">🎓 Выбор класса</div><div class="card"><label>Твой класс</label><select id="classPageSelect" onchange="changeGrade(this.value)"><option value="1">1 класс</option><option value="2">2 класс</option><option value="3">3 класс</option><option value="4">4 класс</option><option value="5">5 класс</option><option value="6">6 класс</option><option value="7">7 класс</option><option value="8">8 класс</option><option value="9">9 класс</option><option value="10">10 класс</option><option value="11">11 класс</option></select></div></section><section id="exams" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">📝 Экзамены</div><div class="card"><b>Подготовка к проверочным и экзаменам</b><p class="muted">Учебные тренировочные подборки. Это не официальный экзаменационный сервис.</p><button class="primary" onclick="show('subjects')">Выбрать предмет</button></div></section><section id="games" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">🎮 Игровая зона</div><div class="grid"><div class="tile" onclick="startInteractiveLabFromMenu()"><div class="emoji">🧩</div><b>Интерактивная лаборатория</b><small>Собирай и сравнивай</small></div><div class="tile" onclick="show('world')"><div class="emoji">🪐</div><b>Мир знаний</b><small>Исследуй локации</small></div></div><div class="section-title">🎟️ Учебные билеты по предметам</div><p class="muted">Выбери предмет, чтобы открыть его вопросы для текущего класса.</p><div id="gameTickets" class="olymp-catalog"></div></section><section id="errors" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">🧠 Работа над ошибками</div><div id="errorList"></div><button class="secondary" onclick="show('notebook')">Открыть блокнот</button></section><section id="settings" class="screen"><button class="back" onclick="show('home')">← На главную</button><div class="section-title">⚙️ Настройки приложения</div><div class="card"><p class="muted">Голос, уведомления и семейные параметры — в родительском кабинете. Разрешения Android включаются в системных настройках приложения.</p><button class="primary" onclick="show('parent')">Настройки родителя</button></div></section><section id="character" class="screen">
  <button class="back" onclick="show('home')">← На главную</button>
  <div class="section-title">🧑‍🚀 Мой герой</div>
@@ -207,7 +276,7 @@ header{position:sticky;top:0;z-index:20;background:#10172fee;backdrop-filter:blu
 
 <p class="muted">Демо-режим: данные хранятся на этом устройстве. Семейная синхронизация и защищённые родительские аккаунты будут отдельным следующим этапом.</p></section>
 </main>
-<nav><button class="active" data-page="home" onclick="show('home')"><strong>🏠</strong>Главная</button><button data-page="world" onclick="show('world')"><strong>🪐</strong>Мир</button><button data-page="subjects" onclick="show('subjects')"><strong>📚</strong>Учёба</button><button data-page="olymp" onclick="show('olymp')"><strong>🏆</strong>Арена</button><button data-page="notebook" onclick="show('notebook')"><strong>📒</strong>Тетрадь</button><button data-page="rewards" onclick="show('rewards')"><strong>🎁</strong>Награды</button><button data-page="chat" onclick="show('chat')"><strong>💬</strong>Чат</button><button data-page="parent" onclick="show('parent')"><strong>👨‍👩‍👧</strong>Семья</button></nav>
+<nav class="main-nav"><button class="active" data-page="home" onclick="show('home')"><strong>⌂</strong>Главная</button><button data-page="subjects" onclick="show('subjects')"><strong>▦</strong>Предметы</button><button data-page="games" onclick="show('games')"><strong>✦</strong>Игры</button><button data-page="olymp" onclick="show('olymp')"><strong>♜</strong>Арена</button><button data-page="parent" onclick="show('parent')"><strong>☻</strong>Семья</button></nav>
 <script>
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
