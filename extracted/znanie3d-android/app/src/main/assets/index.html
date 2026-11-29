@@ -179,7 +179,7 @@ header{position:sticky;top:0;z-index:20;background:#10172fee;backdrop-filter:blu
  <div class="chat-toolbar">
   <button class="tool-btn" onclick="document.getElementById('chatFile').click()" title="Прикрепить файл">📎</button>
   <button class="tool-btn" id="recordBtn" onclick="toggleVoiceRecord()" title="Записать аудио">🎙️</button>
-  <button class="tool-btn" onclick="startVideoPreview()" title="Видеозвонок">📹</button>
+  <button class="tool-btn" onclick="startVideoPreview()" title="Проверить камеру на этом устройстве">📹</button>
   <input id="chatFile" type="file" hidden onchange="attachChatFile(this.files[0])" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"/>
   <input id="chatInput" class="chat-input" type="text" placeholder="Сообщение..." maxlength="2000" onkeydown="if(event.key==='Enter')sendChatMessage()"/>
   <button class="send-btn" onclick="sendChatMessage()" aria-label="Отправить">➤</button>
@@ -877,15 +877,23 @@ function changeParentPin(){
 let chatMessages=get('chatMessages',[]);
 let chatMediaStream=null,voiceRecorder=null,voiceChunks=[];
 function safeText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function saveChat(){put('chatMessages',chatMessages);}
+function saveChat(){try{if(JSON.stringify(chatMessages).length>2500000){alert('Хранилище чата заполнено. Удалите старые сообщения или большие вложения.');return false;}put('chatMessages',chatMessages);return true;}catch(e){alert('Не удалось сохранить чат: '+e.message);return false;}}
 function chatTime(ts){try{return new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
 function renderChat(){
  const box=$('chatMessages');if(!box)return;
  $('messageCount').textContent=chatMessages.length;
  if(!chatMessages.length){box.innerHTML='<div class="chat-empty">💬<br>Пока нет сообщений.<br>Напиши первое сообщение семье!</div>';return;}
  box.innerHTML=chatMessages.map(m=>{
-   let body=m.kind==='text'?safeText(m.text):m.kind==='file'?`📎 ${safeText(m.name)} (${safeText(m.size||'файл')})`:m.kind==='audio'?`🎙️ Голосовое сообщение · ${safeText(m.name||'аудио')}`:safeText(m.text||'Сообщение');
-   return `<div class="chat-bubble ${m.mine?'mine':''}">${body}${m.url&&m.kind==='audio'?`<audio controls src="${m.url}" style="display:block;max-width:220px;margin-top:8px"></audio>`:''}<div class="bubble-meta"><span>${m.mine?'Я':'Семья'}</span><span>${chatTime(m.time)}</span><span>✓</span></div></div>`;
+   let body='';
+   if(m.kind==='text')body=safeText(m.text);
+   else if(m.kind==='file'){
+     if(m.dataUrl&&m.type&&m.type.startsWith('image/'))body=`<img src="${m.dataUrl}" alt="${safeText(m.name)}" style="display:block;max-width:220px;max-height:220px;border-radius:10px">`;
+     else if(m.dataUrl&&m.type&&m.type.startsWith('video/'))body=`<video controls playsinline src="${m.dataUrl}" style="display:block;max-width:220px;margin-top:8px"></video>`;
+     else if(m.dataUrl&&m.type&&m.type.startsWith('audio/'))body=`<audio controls src="${m.dataUrl}" style="display:block;max-width:220px;margin-top:8px"></audio>`;
+     else body=`📎 ${safeText(m.name)} (${safeText(m.size||'файл')})`;
+   }else if(m.kind==='audio')body=`🎙️ Голосовое сообщение · ${safeText(m.name||'аудио')}<audio controls src="${m.dataUrl||m.url||''}" style="display:block;max-width:220px;margin-top:8px"></audio>`;
+   else body=safeText(m.text||'Сообщение');
+   return `<div class="chat-bubble ${m.mine?'mine':''}">${body}<div class="bubble-meta"><span>${m.mine?'Я':'Семья'}</span><span>${chatTime(m.time)}</span><span>✓</span></div></div>`;
  }).join('');
  box.scrollTop=box.scrollHeight;
 }
@@ -896,10 +904,8 @@ function sendChatMessage(){
 function formatBytes(n){if(n<1024)return n+' Б';if(n<1048576)return (n/1024).toFixed(1)+' КБ';return (n/1048576).toFixed(1)+' МБ';}
 function attachChatFile(file){
  if(!file)return;
- chatMessages.push({kind:'file',name:file.name,size:formatBytes(file.size),mine:true,time:Date.now()});
- saveChat();renderChat();
- const preview=$('mediaPreview');preview.hidden=false;preview.textContent='Прикреплено: '+file.name+' · '+formatBytes(file.size)+' (локально, без отправки на сервер)';
- $('chatFile').value='';
+ const add=(dataUrl)=>{chatMessages.push({kind:'file',name:file.name,size:formatBytes(file.size),type:file.type||'',dataUrl,mine:true,time:Date.now()});saveChat();renderChat();const preview=$('mediaPreview');preview.hidden=false;preview.textContent=dataUrl?'Файл сохранён локально на этом устройстве: '+file.name:'Добавлена запись о файле '+file.name+'. Предпросмотр недоступен для этого типа или размера файла.';$('chatFile').value='';};
+ if(file.size<=500000&&/^(image|audio|video)\//.test(file.type)){const reader=new FileReader();reader.onload=()=>add(String(reader.result||''));reader.onerror=()=>add('');reader.readAsDataURL(file);}else add('');
 }
 async function toggleVoiceRecord(){
  const btn=$('recordBtn');
@@ -911,9 +917,10 @@ async function toggleVoiceRecord(){
    voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data);};
    voiceRecorder.onstop=()=>{
      const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob);
-     chatMessages.push({kind:'audio',name:'Голосовое '+formatBytes(blob.size),url,mine:true,time:Date.now()});
-     renderChat();stream.getTracks().forEach(t=>t.stop());
-     const preview=$('mediaPreview');preview.hidden=false;preview.textContent='Голосовое сообщение записано. Оно доступно в этом сеансе приложения.';
+     const saveAudio=dataUrl=>{chatMessages.push({kind:'audio',name:'Голосовое '+formatBytes(blob.size),url,dataUrl,mine:true,time:Date.now()});saveChat();renderChat();};
+     if(blob.size<=500000){const reader=new FileReader();reader.onload=()=>saveAudio(String(reader.result||''));reader.onerror=()=>saveAudio('');reader.readAsDataURL(blob);}else saveAudio('');
+     stream.getTracks().forEach(t=>t.stop());
+     const preview=$('mediaPreview');preview.hidden=false;preview.textContent=blob.size<=500000?'Голосовое сообщение сохранено на этом устройстве.':'Голосовое сообщение записано для текущего сеанса; файл слишком большой для локального сохранения.';
    };
    voiceRecorder.start();btn.textContent='⏹️';
    const preview=$('mediaPreview');preview.hidden=false;preview.textContent='Идёт запись… нажми ⏹️ для завершения.';
