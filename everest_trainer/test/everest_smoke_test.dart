@@ -24,7 +24,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Начать тренировку').first);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Билет № 1'), findsOneWidget);
     expect(find.text('Вопрос 1 из 20'), findsOneWidget);
