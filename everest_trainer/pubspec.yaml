@@ -22,5 +22,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/content/ticket_02.json
-    - assets/content/ticket_03_logic.json
+    - content/ticket_02.json
+    - content/ticket_03_logic.json
