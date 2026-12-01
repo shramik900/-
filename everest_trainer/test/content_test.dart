@@ -65,4 +65,24 @@ void main() {
     expect(ticket.questions[0].text, contains('звезда'));
     expect(ticket.questions[19].text, contains('мешков'));
   });
+
+  test('ticket 8 has 20 olympiad-level authored questions', () async {
+    final ticket = await loadTicket('content/ticket_08_everest_2025.json');
+    checkQuestions(ticket, 8);
+    expect(ticket.sourceLabel, contains('Авторская'));
+    expect(ticket.questions.map((q) => q.text).join(' '), contains('шарик'));
+  });
+
+  test('ticket 9 has 20 olympiad-level authored questions', () async {
+    final ticket = await loadTicket('content/ticket_09_archive_style.json');
+    checkQuestions(ticket, 9);
+    expect(ticket.sourceLabel, contains('Авторская'));
+  });
+
+  test('ticket 10 has 20 olympiad-level authored questions', () async {
+    final ticket = await loadTicket('content/ticket_10_author_olympiad.json');
+    checkQuestions(ticket, 10);
+    expect(ticket.sourceLabel, contains('Авторская'));
+  });
+
 }
