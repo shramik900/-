@@ -112,6 +112,8 @@ class _HomePageState extends State<HomePage> {
       final t11 = jsonDecode(await rootBundle.loadString('content/ticket_11_eto_znayut_vse.json')) as Map<String, dynamic>;
       final t12 = jsonDecode(await rootBundle.loadString('content/ticket_12_municipal_olympiad.json')) as Map<String, dynamic>;
       final t13 = jsonDecode(await rootBundle.loadString('content/ticket_13_rostkonkurs_style.json')) as Map<String, dynamic>;
+      final t14 = jsonDecode(await rootBundle.loadString('content/ticket_14_everest_reasoning.json')) as Map<String, dynamic>;
+      final t15 = jsonDecode(await rootBundle.loadString('content/ticket_15_everest_challenge.json')) as Map<String, dynamic>;
       if (mounted) {
         setState(() {
           best = prefs.getInt('best_score') ?? 0;
@@ -127,6 +129,8 @@ class _HomePageState extends State<HomePage> {
           tickets.add(Ticket.fromJson(t11));
           tickets.add(Ticket.fromJson(t12));
           tickets.add(Ticket.fromJson(t13));
+          tickets.add(Ticket.fromJson(t14));
+          tickets.add(Ticket.fromJson(t15));
           loading = false;
         });
       }
