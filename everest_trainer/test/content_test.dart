@@ -37,4 +37,19 @@ void main() {
     expect(ticket.questions[2].text, contains('воздух занимает место'));
     expect(ticket.questions[3].text, contains('времён года'));
   });
+  
+  test('ticket 4 has 20 valid mixed questions', () async {
+    final ticket = await loadTicket('content/ticket_04.json');
+    expect(ticket.number, 4);
+    expect(ticket.questions, hasLength(20));
+    expect(ticket.title, 'Смешанный билет № 4');
+    for (final question in ticket.questions) {
+      expect(question.options, hasLength(4));
+      expect(question.answer, inInclusiveRange(0, question.options.length - 1));
+      expect(question.explanation, isNotEmpty);
+    }
+    expect(ticket.questions[1].text, contains('Осенью'));
+    expect(ticket.questions[3].text, contains('Найди лишнее'));
+    expect(ticket.questions[19].text, contains('Сколько всего деревьев'));
+  });
 }
