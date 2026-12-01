@@ -169,7 +169,7 @@ class _HomePageState extends State<HomePage> {
         Text('${ticket.questions.length}', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2878D0))),
       ]),
       const SizedBox(height: 8),
-      Text(ticket.number == 3 ? 'Знания об окружающем мире и логические задачи вперемешку.' : ticket.sourceLabel, style: const TextStyle(color: Color(0xFF5C6E82), height: 1.4)),
+      const Text('Знания об окружающем мире и логические задания вперемешку.', style: TextStyle(color: Color(0xFF5C6E82), height: 1.4)),
       const SizedBox(height: 14),
       SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => _start(ticket), icon: const Icon(Icons.play_arrow_rounded), label: const Text('Начать тренировку'), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 15), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)))),
     ])),
