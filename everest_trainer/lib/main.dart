@@ -66,6 +66,8 @@ const questions = <Question>[
   Question("В водоёме стало меньше мелкой рыбы. Щуки питаются этой рыбой, но могут охотиться и на другую добычу. Какой вывод наиболее точен?", ["Щукам может стать труднее находить пищу, но их численность не обязана измениться одинаково","Все щуки сразу погибнут","Щуки начнут питаться водорослями","Число щук обязательно удвоится"], 0, "Пищевая связь важна, но у хищника могут быть альтернативные источники пищи.")
 ];
 
+class TicketResult { final int score; final int total; final int stars; final List<String> mistakes; const TicketResult(this.score,this.total,this.stars,this.mistakes); }
+
 class EverestApp extends StatelessWidget {
   const EverestApp({super.key});
   @override
@@ -85,6 +87,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int best = 0;
+  Map<int, Map<String, dynamic>> ticketResults = {};
   bool loading = true;
   String? loadError;
   final List<Ticket> tickets = [
@@ -117,6 +120,8 @@ class _HomePageState extends State<HomePage> {
       if (mounted) {
         setState(() {
           best = prefs.getInt('best_score') ?? 0;
+          final saved = prefs.getString('ticket_results');
+          if (saved != null) { final data = jsonDecode(saved) as Map<String, dynamic>; ticketResults = data.map((k,v) => MapEntry(int.parse(k), Map<String,dynamic>.from(v as Map))); }
           tickets.add(Ticket.fromJson(second));
           tickets.add(Ticket.fromJson(third));
           tickets.add(Ticket.fromJson(fourth));
@@ -144,13 +149,18 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _start(Ticket ticket) async {
-    final score = await Navigator.push<int>(context, MaterialPageRoute(builder: (_) => QuizPage(ticket: ticket)));
-    if (score != null && score > best) {
-      final p = await SharedPreferences.getInstance();
-      await p.setInt('best_score', score);
-      if (mounted) setState(() => best = score);
-    }
+    final result = await Navigator.push<TicketResult>(context, MaterialPageRoute(builder: (_) => QuizPage(ticket: ticket)));
+    if (result == null) return;
+    final p = await SharedPreferences.getInstance();
+    final old = ticketResults[ticket.number];
+    final oldStars = old?['stars'] as int? ?? 0;
+    ticketResults[ticket.number] = {'score': result.score, 'total': result.total, 'stars': oldStars > result.stars ? oldStars : result.stars, 'lastMistakes': result.mistakes.length, 'mistakes': result.mistakes, 'attempts': (old?['attempts'] as int? ?? 0) + 1};
+    final newBest = result.score > best ? result.score : best;
+    await p.setInt('best_score', newBest);
+    await p.setString('ticket_results', jsonEncode(ticketResults.map((k,v) => MapEntry(k.toString(),v))));
+    if (mounted) setState(() => best = newBest);
   }
+  void _openReport() => Navigator.push(context, MaterialPageRoute(builder: (_) => ProgressReportPage(tickets: tickets, results: ticketResults)));
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -169,6 +179,8 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(width: 12),
         Expanded(child: _stat('$best', 'лучший результат')),
       ]),
+      const SizedBox(height: 16),
+      SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: _openReport, icon: const Icon(Icons.assessment_outlined), label: const Text('Мой отчёт и прогресс'))),
       const SizedBox(height: 22),
       const Text('Выбери тренировку', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF17365D))),
       const SizedBox(height: 12),
@@ -193,6 +205,11 @@ class _HomePageState extends State<HomePage> {
         Text('${ticket.questions.length}', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2878D0))),
       ]),
       const SizedBox(height: 8),
+      if (ticketResults[ticket.number] != null) ...[
+        Text('★' * (ticketResults[ticket.number]!['stars'] as int), style: const TextStyle(color: Color(0xFFFFB300), fontSize: 20, letterSpacing: 2)),
+        Text('Ошибок в последней попытке: ${ticketResults[ticket.number]!['lastMistakes']} • Попыток: ${ticketResults[ticket.number]!['attempts']}', style: const TextStyle(color: Color(0xFF718096), fontSize: 12)),
+        const SizedBox(height: 8),
+      ],
       const Text('Знания об окружающем мире и логические задания вперемешку.', style: TextStyle(color: Color(0xFF5C6E82), height: 1.4)),
       const SizedBox(height: 14),
       SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => _start(ticket), icon: const Icon(Icons.play_arrow_rounded), label: const Text('Начать тренировку'), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 15), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)))),
@@ -200,6 +217,27 @@ class _HomePageState extends State<HomePage> {
   );
 
   Widget _stat(String value, String label) => Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE1EBF7))), child: Column(children: [Text(value, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: Color(0xFF2878D0))), const SizedBox(height: 3), Text(label, style: const TextStyle(color: Color(0xFF718096), fontSize: 12))]));
+}
+
+int _starsFor(int score, int total) { final errors = total - score; if (errors == 0) return 3; if (errors <= 2) return 2; if (score > 0) return 1; return 0; }
+class ProgressReportPage extends StatelessWidget {
+  final List<Ticket> tickets; final Map<int, Map<String,dynamic>> results;
+  const ProgressReportPage({super.key, required this.tickets, required this.results});
+  @override Widget build(BuildContext context) {
+    final completed = results.length;
+    final stars = results.values.fold<int>(0,(n,r)=>n+(r['stars'] as int? ?? 0));
+    final errors = results.values.fold<int>(0,(n,r)=>n+(r['lastMistakes'] as int? ?? 0));
+    final attempts = results.values.fold<int>(0,(n,r)=>n+(r['attempts'] as int? ?? 0));
+    return Scaffold(appBar: AppBar(title: const Text('Мой отчёт')), body: ListView(padding: const EdgeInsets.all(20), children: [
+      Card(color: Colors.white, child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
+        Text('Пройдено билетов: $completed из ${tickets.length}', style: const TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
+        const SizedBox(height:8), Text('Звёзды: $stars  •  Ошибки: $errors  •  Попытки: $attempts', style: const TextStyle(fontWeight:FontWeight.w700)),
+      ]))),
+      const SizedBox(height:16), const Text('Результаты по билетам',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900)),
+      ...tickets.map((t) { final r=results[t.number]; return Card(color:Colors.white, child: ListTile(title:Text(t.title), subtitle:Text(r==null?'Пока не пройден':'${r['score']}/${r['total']} верных • ошибок: ${r['lastMistakes']}'), trailing:Text(r==null?'—':'★'*(r['stars'] as int),style:const TextStyle(color:Color(0xFFFFB300),fontSize:20)))); }),
+      if(completed==0) const Text('Пройди первый билет, чтобы здесь появился отчёт.'),
+    ]));
+  }
 }
 
 class QuizPage extends StatefulWidget {
@@ -220,6 +258,7 @@ class _QuizPageState extends State<QuizPage> {
   int? selected;
   bool checked = false;
   bool finished = false;
+  final List<String> mistakes = [];
 
   List<Question> get questions => widget.ticket.questions;
   Question get q => questions[index];
@@ -279,7 +318,7 @@ class _QuizPageState extends State<QuizPage> {
     if (selected == null || checked) return;
     setState(() {
       checked = true;
-      if (selected == q.answer) score++;
+      if (selected == q.answer) { score++; } else { mistakes.add(q.text); }
     });
   }
 
@@ -566,6 +605,9 @@ class _QuizPageState extends State<QuizPage> {
               ),
             ),
             const SizedBox(height: 10),
+            Text('★' * _starsFor(score, questions.length), style: const TextStyle(fontSize: 38, color: Color(0xFFFFB300), letterSpacing: 5)),
+            Text('Ошибок: ${mistakes.length}', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFE16B61))),
+            const SizedBox(height: 10),
             Text(
               score >= 16
                   ? 'Отличный результат! Так держать!'
@@ -582,7 +624,7 @@ class _QuizPageState extends State<QuizPage> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () => Navigator.pop(context, score),
+                onPressed: () => Navigator.pop(context, TicketResult(score, questions.length, _starsFor(score, questions.length), List<String>.from(mistakes))),
                 child: const Text('На главный экран'),
               ),
             ),
@@ -595,6 +637,7 @@ class _QuizPageState extends State<QuizPage> {
                   selected = null;
                   checked = false;
                   finished = false;
+                  mistakes.clear();
                 });
               },
               child: const Text('Пройти ещё раз'),
