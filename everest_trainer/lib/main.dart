@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 void main() => runApp(const EverestApp());
 
@@ -52,7 +53,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int best = 0;\n  int selectedTicket = 0;
+  int best = 0;
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {
@@ -60,7 +61,7 @@ class _HomePageState extends State<HomePage> {
     if (mounted) setState(() => best = p.getInt('best_score') ?? 0);
   }
   Future<void> _start() async {
-    final score = await Navigator.push<int>(context, MaterialPageRoute(builder: (_) => QuizPage(ticket: tickets[selectedTicket])));
+    final score = await Navigator.push<int>(context, MaterialPageRoute(builder: (_) => const QuizPage()));
     if (score != null && score > best) {
       final p = await SharedPreferences.getInstance();
       await p.setInt('best_score', score);
@@ -98,7 +99,7 @@ class _HomePageState extends State<HomePage> {
       const Text('Вопросы созданы специально для тренировки. Это не копия официального варианта олимпиады.', style: TextStyle(color: Color(0xFF718096), fontSize: 12, height: 1.4)),
     ])),
   );
-  Widget _ticketCard(int i) => Padding(padding: const EdgeInsets.only(bottom: 8), child: InkWell(onTap: () => setState(() => selectedTicket = i), borderRadius: BorderRadius.circular(16), child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: selectedTicket == i ? const Color(0xFFE5F1FF) : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: selectedTicket == i ? const Color(0xFF2878D0) : const Color(0xFFE1EBF7), width: selectedTicket == i ? 2 : 1)), child: Row(children: [Icon(selectedTicket == i ? Icons.radio_button_checked : Icons.radio_button_off, color: const Color(0xFF2878D0)), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tickets[i].title, style: const TextStyle(fontWeight: FontWeight.w800)), Text(tickets[i].subtitle, style: const TextStyle(color: Color(0xFF718096), fontSize: 12))])), Text('${tickets[i].questions.length} вопросов', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))]))));\n  Widget _stat(String value, String label) => Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE1EBF7))), child: Column(children: [Text(value, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: Color(0xFF2878D0))), const SizedBox(height: 3), Text(label, style: const TextStyle(color: Color(0xFF718096), fontSize: 12))]));
+  Widget _stat(String value, String label) => Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE1EBF7))), child: Column(children: [Text(value, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: Color(0xFF2878D0))), const SizedBox(height: 3), Text(label, style: const TextStyle(color: Color(0xFF718096), fontSize: 12))]));
 }
 
 class QuizPage extends StatefulWidget {
@@ -108,13 +109,41 @@ class QuizPage extends StatefulWidget {
 }
 
 class _QuizPageState extends State<QuizPage> {
+  final FlutterTts _tts = FlutterTts();
+  bool _isSpeaking = false;
   int index = 0;
   int score = 0;
   int? selected;
   bool checked = false;
   bool finished = false;
 
-  List<Question> get questions => widget.ticket.questions;\n  Question get q => questions[index];
+  Question get q => questions[index];
+
+  Future<void> _speakQuestion() async {
+    try {
+      await _tts.setLanguage('ru-RU');
+      await _tts.setSpeechRate(0.43);
+      await _tts.setPitch(1.04);
+      await _tts.setVolume(1.0);
+      _tts.setCompletionHandler(() { if (mounted) setState(() => _isSpeaking = false); });
+      _tts.setCancelHandler(() { if (mounted) setState(() => _isSpeaking = false); });
+      setState(() => _isSpeaking = true);
+      await _tts.speak(q.text);
+    } catch (_) {
+      if (mounted) setState(() => _isSpeaking = false);
+    }
+  }
+
+  Future<void> _stopSpeaking() async {
+    await _tts.stop();
+    if (mounted) setState(() => _isSpeaking = false);
+  }
+
+  @override
+  void dispose() {
+    _tts.stop();
+    super.dispose();
+  }
 
   void _answer() {
     if (selected == null || checked) return;
@@ -125,6 +154,7 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   void _next() {
+    _stopSpeaking();
     if (index == questions.length - 1) {
       setState(() => finished = true);
       return;
@@ -164,7 +194,7 @@ class _QuizPageState extends State<QuizPage> {
       onWillPop: _leave,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(widget.ticket.title),
+          title: const Text('Билет № 1'),
           centerTitle: true,
           backgroundColor: Colors.transparent,
         ),
@@ -229,7 +259,13 @@ class _QuizPageState extends State<QuizPage> {
                         color: Color(0xFF17365D),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 12),
+                    Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(
+                      onPressed: _isSpeaking ? _stopSpeaking : _speakQuestion,
+                      icon: Icon(_isSpeaking ? Icons.stop_circle_outlined : Icons.volume_up_rounded),
+                      label: Text(_isSpeaking ? 'Остановить' : 'Прослушать вопрос'),
+                    )),
+                    const SizedBox(height: 12),
                     ...List.generate(q.options.length, _optionTile),
                     if (checked) _feedback(),
                   ],
