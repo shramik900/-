@@ -34,7 +34,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Вопрос 1 из 20'), findsOneWidget);
-    expect(find.text('Что из перечисленного относится к неживой природе?'), findsOneWidget);
+    expect(find.textContaining('В двух одинаковых горшках посеяли по 10 семян'), findsOneWidget);
     expect(find.text('Слушать нежным голосом'), findsOneWidget);
   });
 }
