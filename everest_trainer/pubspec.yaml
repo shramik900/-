@@ -28,3 +28,6 @@ flutter:
     - content/ticket_05.json
     - content/ticket_06.json
     - content/ticket_07.json
+    - content/ticket_08_everest_2025.json
+    - content/ticket_09_archive_style.json
+    - content/ticket_10_author_olympiad.json
