@@ -28,7 +28,9 @@ jobs:
           cache: true
       - name: Generate Android platform files
         run: flutter create . --platforms=android --project-name everest_trainer
-      - name: Enable internet permission for neural speech\n        run: sed -i '/<manifest xmlns/a\\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml\n      - name: Remove generated sample test
+      - name: Enable internet permission for neural speech
+        run: sed -i '/<manifest xmlns/a\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
+      - name: Remove generated sample test
         run: rm -f test/widget_test.dart
       - name: Install dependencies
         run: flutter pub get
@@ -37,7 +39,9 @@ jobs:
       - name: Run widget tests
         run: flutter test
       - name: Build release APK
-        run: flutter build apk --release
+        env:
+          ELEVENLABS_TTS_ENDPOINT: ${{ secrets.ELEVENLABS_TTS_ENDPOINT }}
+        run: flutter build apk --release --dart-define=ELEVENLABS_TTS_ENDPOINT="$ELEVENLABS_TTS_ENDPOINT"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
