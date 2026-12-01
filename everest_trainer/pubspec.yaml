@@ -25,3 +25,6 @@ flutter:
     - content/ticket_02.json
     - content/ticket_03_logic.json
     - content/ticket_04.json
+    - content/ticket_05.json
+    - content/ticket_06.json
+    - content/ticket_07.json
