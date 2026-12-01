@@ -71,7 +71,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(child: ListView(padding: const EdgeInsets.all(22), children: [
       const SizedBox(height: 18),
-      Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1769C2), Color(0xFF54A8F5)]), borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: Colors.blue.withOpacity(.22), blurRadius: 22, offset: const Offset(0, 10))]), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1769C2), Color(0xFF54A8F5)]), borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: Colors.blue.withValues(alpha: .22), blurRadius: 22, offset: const Offset(0, 10))]), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('🏔️  ЭВЕРЕСТ', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 2)),
         SizedBox(height: 16),
         Text('Покоряй вершины знаний!', style: TextStyle(color: Colors.white, fontSize: 27, height: 1.15, fontWeight: FontWeight.w900)),
@@ -147,10 +147,40 @@ class _QuizPageState extends State<QuizPage> {
             final isWrong = checked && isSelected && i != q.answer;
             final color = isCorrect ? const Color(0xFFE2F7EA) : isWrong ? const Color(0xFFFFE7E5) : isSelected ? const Color(0xFFE5F1FF) : Colors.white;
             final border = isCorrect ? const Color(0xFF36A269) : isWrong ? const Color(0xFFE16B61) : isSelected ? const Color(0xFF2878D0) : const Color(0xFFE1EBF7);
-            return Padding(padding: const EdgeInsets.only(bottom: 10), child: InkWell(onTap: checked ? null : () => setState(() => selected = i), borderRadius: BorderRadius.circular(16), child: AnimatedContainer(duration: const Duration(milliseconds: 160), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16), border: Border.all(color: border, width: isSelected || isCorrect ? 2 : 1)), child: Row(children: [
-              Container(width: 30, height: 30, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: isCorrect ? const Color(0xFF36A269) : isWrong ? const Color(0xFFE16B61) : const Color(0xFFEAF2FB)), child: isCorrect ? const Icon(Icons.check, color: Colors.white, size: 18) : isWrong ? const Icon(Icons.close, color: Colors.white, size: 18) : Text(String.fromCharCode(65 + i), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF315577)))),
-              const SizedBox(width: 12), Expanded(child: Text(q.options[i], style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600))),
-            ]))));
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: InkWell(
+                onTap: checked ? null : () => setState(() => selected = i),
+                borderRadius: BorderRadius.circular(16),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.all(15),
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: border, width: isSelected || isCorrect ? 2 : 1),
+                  ),
+                  child: Row(children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isCorrect ? const Color(0xFF36A269) : isWrong ? const Color(0xFFE16B61) : const Color(0xFFEAF2FB),
+                      ),
+                      child: isCorrect
+                          ? const Icon(Icons.check, color: Colors.white, size: 18)
+                          : isWrong
+                              ? const Icon(Icons.close, color: Colors.white, size: 18)
+                              : Text(String.fromCharCode(65 + i), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF315577))),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(q.options[i], style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600))),
+                  ]),
+                ),
+              ),
+            );
           }),
           if (checked) Container(width: double.infinity, margin: const EdgeInsets.only(top: 6), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: selected == q.answer ? const Color(0xFFEAF8EF) : const Color(0xFFFFF5E5), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(selected == q.answer ? 'Верно! Молодец!' : 'Правильный ответ: ${q.options[q.answer]}', style: TextStyle(fontWeight: FontWeight.w900, color: selected == q.answer ? const Color(0xFF237A4A) : const Color(0xFF9B651C))),
