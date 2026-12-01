@@ -1,0 +1,40 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:everest_trainer/main.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<Ticket> loadTicket(String asset) async {
+    final json = jsonDecode(await rootBundle.loadString(asset)) as Map<String, dynamic>;
+    return Ticket.fromJson(json);
+  }
+
+  test('ticket 2 has 20 valid questions', () async {
+    final ticket = await loadTicket('content/ticket_02.json');
+    expect(ticket.number, 2);
+    expect(ticket.questions, hasLength(20));
+    for (final question in ticket.questions) {
+      expect(question.options, hasLength(4));
+      expect(question.answer, inInclusiveRange(0, question.options.length - 1));
+      expect(question.explanation, isNotEmpty);
+    }
+  });
+
+  test('ticket 3 mixes logic with environmental science', () async {
+    final ticket = await loadTicket('content/ticket_03_logic.json');
+    expect(ticket.number, 3);
+    expect(ticket.questions, hasLength(20));
+    expect(ticket.title, 'Смешанный билет № 3');
+    for (final question in ticket.questions) {
+      expect(question.options, hasLength(4));
+      expect(question.answer, inInclusiveRange(0, question.options.length - 1));
+      expect(question.explanation, isNotEmpty);
+    }
+    expect(ticket.questions[0].text, contains('стакана'));
+    expect(ticket.questions[1].text, contains('живой природы'));
+    expect(ticket.questions[2].text, contains('стакан'));
+    expect(ticket.questions[3].text, contains('Продолжи ряд'));
+  });
+}
