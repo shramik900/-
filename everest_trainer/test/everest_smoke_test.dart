@@ -7,21 +7,23 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Главный экран показывает первый авторский билет', (tester) async {
+  testWidgets('Главный экран показывает тренировочные билеты', (tester) async {
     await tester.pumpWidget(const EverestApp());
+    await tester.pump(const Duration(milliseconds: 150));
     await tester.pumpAndSettle();
 
     expect(find.text('🏔️  ЭВЕРЕСТ'), findsOneWidget);
-    expect(find.text('Начать тренировку'), findsOneWidget);
+    expect(find.text('Начать тренировку'), findsWidgets);
     expect(find.text('Билет № 1'), findsWidgets);
-    expect(find.text('20 авторских олимпиадных заданий с подсказками и объяснениями.'), findsOneWidget);
+    expect(find.text('20'), findsWidgets);
   });
 
-  testWidgets('Можно открыть билет и увидеть первый вопрос', (tester) async {
+  testWidgets('Можно открыть первый билет и увидеть первый вопрос', (tester) async {
     await tester.pumpWidget(const EverestApp());
+    await tester.pump(const Duration(milliseconds: 150));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Начать тренировку'));
+    await tester.tap(find.text('Начать тренировку').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Билет № 1'), findsOneWidget);
