@@ -197,7 +197,7 @@ class _QuizPageState extends State<QuizPage> {
   bool checked = false;
   bool finished = false;
 
-  List<Question> get questions => widget.ticket.questions;\n  List<Question> get questions => widget.ticket.questions;
+  List<Question> get questions => widget.ticket.questions;
   Question get q => questions[index];
 
   Future<void> _speakQuestion() async {
