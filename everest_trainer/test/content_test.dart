@@ -85,4 +85,21 @@ void main() {
     expect(ticket.sourceLabel, contains('Авторская'));
   });
 
+  test('ticket 11 loads 20 authored olympiad questions', () async {
+    final ticket = await loadTicket('content/ticket_11_eto_znayut_vse.json');
+    checkQuestions(ticket, 11);
+    expect(ticket.sourceLabel, contains('Авторские'));
+  });
+
+  test('ticket 12 loads 20 authored olympiad questions', () async {
+    final ticket = await loadTicket('content/ticket_12_municipal_olympiad.json');
+    checkQuestions(ticket, 12);
+    expect(ticket.sourceLabel, contains('Авторские'));
+  });
+
+  test('ticket 13 loads 20 authored olympiad questions', () async {
+    final ticket = await loadTicket('content/ticket_13_rostkonkurs_style.json');
+    checkQuestions(ticket, 13);
+    expect(ticket.sourceLabel, contains('Авторские'));
+  });
 }
