@@ -24,3 +24,4 @@ flutter:
   assets:
     - content/ticket_02.json
     - content/ticket_03_logic.json
+    - content/ticket_04.json
