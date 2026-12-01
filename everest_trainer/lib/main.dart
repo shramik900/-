@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() => runApp(const EverestApp());
+
+class Question {
+  final String text;
+  final List<String> options;
+  final int answer;
+  final String explanation;
+  const Question(this.text, this.options, this.answer, this.explanation);
+}
+
+const questions = <Question>[
+  Question('Что из перечисленного относится к неживой природе?', ['Гриб', 'Облако', 'Берёза', 'Муравей'], 1, 'Облако не питается, не растёт и не размножается. Оно относится к неживой природе.'),
+  Question('Какие условия необходимы большинству растений для роста?', ['Свет, вода, воздух и питательные вещества', 'Только пластмасса', 'Только темнота', 'Только песок'], 0, 'Растениям нужны свет, вода, воздух и минеральные вещества.'),
+  Question('Какой орган удерживает растение в почве?', ['Цветок', 'Лист', 'Корень', 'Плод'], 2, 'Корни закрепляют растение в земле и помогают получать воду и минеральные вещества.'),
+  Question('Выбери правильную пищевую цепь.', ['Лиса → заяц → трава', 'Трава → заяц → лиса', 'Заяц → трава → лиса', 'Трава → лиса → заяц'], 1, 'Заяц питается растениями, а лиса может охотиться на зайцев.'),
+  Question('Экскурсия началась в 9:20 и закончилась в 11:05. Сколько она длилась?', ['1 час 15 минут', '1 час 35 минут', '1 час 45 минут', '2 часа 5 минут'], 2, 'От 9:20 до 10:20 прошёл час, затем ещё 45 минут.'),
+  Question('Как называется прибор для измерения количества осадков?', ['Термометр', 'Осадкомер', 'Компас', 'Барометр'], 1, 'Осадкомер собирает дождевую воду и помогает определить количество осадков.'),
+  Question('Как называется переход льда из твёрдого состояния в жидкое?', ['Замерзание', 'Испарение', 'Плавление', 'Конденсация'], 2, 'При нагревании лёд превращается в жидкую воду. Это плавление.'),
+  Question('Утром Солнце находится на востоке. Куда направлена тень от столба?', ['На восток', 'На запад', 'На север', 'На юг'], 1, 'Тень направлена в противоположную от Солнца сторону.'),
+  Question('Какая планета известна своими широкими кольцами?', ['Марс', 'Венера', 'Сатурн', 'Меркурий'], 2, 'Сатурн окружён заметной системой колец из льда и каменных частиц.'),
+  Question('Из какого полезного ископаемого получают железо?', ['Железная руда', 'Каменная соль', 'Торф', 'Глина'], 0, 'Железную руду перерабатывают, чтобы получить железо.'),
+  Question('К какой группе относится лягушка?', ['Рыбы', 'Земноводные', 'Пресмыкающиеся', 'Насекомые'], 1, 'Лягушки относятся к земноводным: их жизнь связана и с водой, и с сушей.'),
+  Question('Посадили 8 берёз и 6 рябин. Через год засохли 2 берёзы. Сколько деревьев осталось?', ['10', '11', '12', '14'], 2, 'Всего было 8 + 6 = 14 деревьев. 14 − 2 = 12.'),
+  Question('Найди лишнее слово: сосна, ель, берёза, лиса.', ['Сосна', 'Ель', 'Берёза', 'Лиса'], 3, 'Сосна, ель и берёза — деревья, а лиса — животное.'),
+  Question('У какого растения семена переносятся ветром с помощью пушистого парашютика?', ['Одуванчик', 'Дуб', 'Горох', 'Каштан'], 0, 'Лёгкие семена одуванчика имеют пушистые выросты, которые помогают ветру переносить их.'),
+  Question('Выбери правильный порядок круговорота воды.', ['Облака → испарение → осадки', 'Испарение → облака → осадки', 'Осадки → облака → испарение', 'Испарение → осадки → облака'], 1, 'Вода испаряется, пар охлаждается и образует облака, затем выпадают осадки.'),
+  Question('Почему нельзя долго смотреть прямо на Солнце?', ['Можно повредить глаза', 'Можно испортить слух', 'Можно потерять обоняние', 'Это мешает работе сердца'], 0, 'Яркий солнечный свет может повредить сетчатку глаза.'),
+  Question('Составь название природного объекта из букв: Р, Е, К, А.', ['Гора', 'Река', 'Озеро', 'Море'], 1, 'Река — естественный водный поток, который течёт по руслу.'),
+  Question('Выбери верное утверждение.', ['Луна — звезда', 'Земля вращается вокруг своей оси', 'Солнце — планета', 'Все планеты одинакового размера'], 1, 'Земля вращается вокруг своей оси, а Солнце является звездой.'),
+  Question('На ветке сидели 5 воробьёв. Два улетели. Сколько осталось?', ['2', '3', '4', '7'], 1, '5 − 2 = 3 воробья.'),
+  Question('В какой природной зоне много высоких деревьев и лесных животных?', ['Пустыня', 'Лес', 'Арктическая пустыня', 'Степь'], 1, 'Леса отличаются большим количеством деревьев и разнообразием животных.')
+];
+
+class EverestApp extends StatelessWidget {
+  const EverestApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    title: 'Эверест — тренажёр',
+    theme: ThemeData(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2878D0), brightness: Brightness.light), scaffoldBackgroundColor: const Color(0xFFF4F8FF), fontFamily: 'Roboto'),
+    home: const HomePage(),
+  );
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int best = 0;
+  @override
+  void initState() { super.initState(); _load(); }
+  Future<void> _load() async {
+    final p = await SharedPreferences.getInstance();
+    if (mounted) setState(() => best = p.getInt('best_score') ?? 0);
+  }
+  Future<void> _start() async {
+    final score = await Navigator.push<int>(context, MaterialPageRoute(builder: (_) => const QuizPage()));
+    if (score != null && score > best) {
+      final p = await SharedPreferences.getInstance();
+      await p.setInt('best_score', score);
+      if (mounted) setState(() => best = score);
+    }
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(child: ListView(padding: const EdgeInsets.all(22), children: [
+      const SizedBox(height: 18),
+      Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1769C2), Color(0xFF54A8F5)]), borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: Colors.blue.withOpacity(.22), blurRadius: 22, offset: const Offset(0, 10))]), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('🏔️  ЭВЕРЕСТ', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 2)),
+        SizedBox(height: 16),
+        Text('Покоряй вершины знаний!', style: TextStyle(color: Colors.white, fontSize: 27, height: 1.15, fontWeight: FontWeight.w900)),
+        SizedBox(height: 8),
+        Text('Тренажёр по окружающему миру • 3 класс', style: TextStyle(color: Colors.white, fontSize: 14)),
+      ])),
+      const SizedBox(height: 22),
+      Row(children: [
+        Expanded(child: _stat('20', 'вопросов')),
+        const SizedBox(width: 12),
+        Expanded(child: _stat('$best', 'лучший результат')),
+      ]),
+      const SizedBox(height: 22),
+      const Text('Тренировка', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF17365D))),
+      const SizedBox(height: 12),
+      Card(elevation: 0, color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: Color(0xFFE1EBF7))), child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Row(children: [Icon(Icons.menu_book_rounded, color: Color(0xFF2878D0), size: 28), SizedBox(width: 10), Expanded(child: Text('Билет № 1', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)))]),
+        const SizedBox(height: 8),
+        const Text('20 авторских олимпиадных заданий с подсказками и объяснениями.', style: TextStyle(color: Color(0xFF5C6E82), height: 1.4)),
+        const SizedBox(height: 16),
+        SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _start, icon: const Icon(Icons.play_arrow_rounded), label: const Text('Начать тренировку'), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)))),
+      ]))),
+      const SizedBox(height: 18),
+      const Text('Вопросы созданы специально для тренировки. Это не копия официального варианта олимпиады.', style: TextStyle(color: Color(0xFF718096), fontSize: 12, height: 1.4)),
+    ])),
+  );
+  Widget _stat(String value, String label) => Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE1EBF7))), child: Column(children: [Text(value, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: Color(0xFF2878D0))), const SizedBox(height: 3), Text(label, style: const TextStyle(color: Color(0xFF718096), fontSize: 12))]));
+}
+
+class QuizPage extends StatefulWidget {
+  const QuizPage({super.key});
+  @override
+  State<QuizPage> createState() => _QuizPageState();
+}
+
+class _QuizPageState extends State<QuizPage> {
+  int index = 0, score = 0;
+  int? selected;
+  bool checked = false;
+  bool finished = false;
+  Question get q => questions[index];
+  void _answer() {
+    if (selected == null || checked) return;
+    setState(() { checked = true; if (selected == q.answer) score++; });
+  }
+  void _next() {
+    if (index == questions.length - 1) {
+      setState(() => finished = true);
+    } else {
+      setState(() { index++; selected = null; checked = false; });
+    }
+  }
+  Future<bool> _leave() async {
+    if (finished) return true;
+    return await showDialog<bool>(context: context, builder: (c) => AlertDialog(title: const Text('Завершить тренировку?'), content: const Text('Текущий результат этой попытки не будет сохранён.'), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Продолжить')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Выйти'))])) ?? false;
+  }
+  @override
+  Widget build(BuildContext context) => PopScope(canPop: finished, onPopInvokedWithResult: (didPop, result) async { if (!didPop && await _leave() && mounted) Navigator.pop(context); }, child: Scaffold(
+    appBar: AppBar(title: const Text('Билет № 1'), centerTitle: true, backgroundColor: Colors.transparent),
+    body: SafeArea(child: finished ? _result() : Column(children: [
+      Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 18), child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Вопрос ${index + 1} из ${questions.length}', style: const TextStyle(fontWeight: FontWeight.w800)), Text('Баллы: $score', style: const TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w800))]),
+        const SizedBox(height: 10),
+        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (index + 1) / questions.length, minHeight: 9, backgroundColor: const Color(0xFFDCE8F5))),
+      ])),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+        Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFE1EBF7))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(q.text, style: const TextStyle(fontSize: 21, height: 1.35, fontWeight: FontWeight.w800, color: Color(0xFF17365D))),
+          const SizedBox(height: 20),
+          ...List.generate(q.options.length, (i) {
+            final isSelected = selected == i;
+            final isCorrect = checked && i == q.answer;
+            final isWrong = checked && isSelected && i != q.answer;
+            final color = isCorrect ? const Color(0xFFE2F7EA) : isWrong ? const Color(0xFFFFE7E5) : isSelected ? const Color(0xFFE5F1FF) : Colors.white;
+            final border = isCorrect ? const Color(0xFF36A269) : isWrong ? const Color(0xFFE16B61) : isSelected ? const Color(0xFF2878D0) : const Color(0xFFE1EBF7);
+            return Padding(padding: const EdgeInsets.only(bottom: 10), child: InkWell(onTap: checked ? null : () => setState(() => selected = i), borderRadius: BorderRadius.circular(16), child: AnimatedContainer(duration: const Duration(milliseconds: 160), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16), border: Border.all(color: border, width: isSelected || isCorrect ? 2 : 1)), child: Row(children: [
+              Container(width: 30, height: 30, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: isCorrect ? const Color(0xFF36A269) : isWrong ? const Color(0xFFE16B61) : const Color(0xFFEAF2FB)), child: isCorrect ? const Icon(Icons.check, color: Colors.white, size: 18) : isWrong ? const Icon(Icons.close, color: Colors.white, size: 18) : Text(String.fromCharCode(65 + i), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF315577)))),
+              const SizedBox(width: 12), Expanded(child: Text(q.options[i], style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600))),
+            ]))));
+          }),
+          if (checked) Container(width: double.infinity, margin: const EdgeInsets.only(top: 6), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: selected == q.answer ? const Color(0xFFEAF8EF) : const Color(0xFFFFF5E5), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(selected == q.answer ? 'Верно! Молодец!' : 'Правильный ответ: ${q.options[q.answer]}', style: TextStyle(fontWeight: FontWeight.w900, color: selected == q.answer ? const Color(0xFF237A4A) : const Color(0xFF9B651C))),
+            const SizedBox(height: 6), Text(q.explanation, style: const TextStyle(height: 1.4)),
+          ])),
+        ]),
+      ])),
+      Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 18), child: SizedBox(width: double.infinity, child: FilledButton(onPressed: checked ? _next : selected == null ? null : _answer, style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)), child: Text(checked ? (index == questions.length - 1 ? 'Посмотреть результат' : 'Следующий вопрос') : 'Ответить', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))))),
+    ])),
+  ));
+  Widget _result() => Center(child: Padding(padding: const EdgeInsets.all(26), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+    const Text('🏆', style: TextStyle(fontSize: 70)),
+    const SizedBox(height: 12),
+    const Text('Тренировка завершена!', textAlign: TextAlign.center, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: Color(0xFF17365D))),
+    const SizedBox(height: 12),
+    Text('$score из ${questions.length} баллов', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF2878D0))),
+    const SizedBox(height: 10),
+    Text(score >= 16 ? 'Отличный результат! Так держать!' : score >= 10 ? 'Хорошая работа! Продолжай тренироваться.' : 'Не сдавайся! Повтори задания и попробуй снова.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Color(0xFF65778C))),
+    const SizedBox(height: 26),
+    SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context, score), child: const Text('На главный экран'))),
+    const SizedBox(height: 8),
+    TextButton(onPressed: () => setState(() { index = 0; score = 0; selected = null; checked = false; finished = false; }), child: const Text('Пройти ещё раз')),
+  ])));
+}
