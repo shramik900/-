@@ -100,8 +100,8 @@ class _HomePageState extends State<HomePage> {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     try {
-      final second = jsonDecode(await rootBundle.loadString('assets/content/ticket_02.json')) as Map<String, dynamic>;
-      final third = jsonDecode(await rootBundle.loadString('assets/content/ticket_03_logic.json')) as Map<String, dynamic>;
+      final second = jsonDecode(await rootBundle.loadString('content/ticket_02.json')) as Map<String, dynamic>;
+      final third = jsonDecode(await rootBundle.loadString('content/ticket_03_logic.json')) as Map<String, dynamic>;
       if (mounted) {
         setState(() {
           best = prefs.getInt('best_score') ?? 0;
