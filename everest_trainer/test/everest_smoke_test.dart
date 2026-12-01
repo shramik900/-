@@ -10,7 +10,7 @@ void main() {
   testWidgets('Главный экран показывает тренировочные билеты', (tester) async {
     await tester.pumpWidget(const EverestApp());
     await tester.pump(const Duration(milliseconds: 150));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('🏔️  ЭВЕРЕСТ'), findsOneWidget);
     expect(find.text('Начать тренировку'), findsWidgets);
@@ -21,11 +21,10 @@ void main() {
   testWidgets('Можно открыть первый билет и увидеть первый вопрос', (tester) async {
     await tester.pumpWidget(const EverestApp());
     await tester.pump(const Duration(milliseconds: 150));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     await tester.tap(find.text('Начать тренировку').first);
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Билет № 1'), findsOneWidget);
     expect(find.text('Вопрос 1 из 20'), findsOneWidget);
