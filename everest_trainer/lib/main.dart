@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'dart:typed_data';
+import 'package:http/http.dart' as http;
+import 'package:audioplayers/audioplayers.dart';
 
 void main() => runApp(const EverestApp());
 
@@ -110,7 +113,11 @@ class QuizPage extends StatefulWidget {
 
 class _QuizPageState extends State<QuizPage> {
   final FlutterTts _tts = FlutterTts();
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  static const String _neuralTtsEndpoint = String.fromEnvironment('ELEVENLABS_TTS_ENDPOINT');
   bool _isSpeaking = false;
+  bool _usingNeuralVoice = false;
+  String? _voiceError;
   int index = 0;
   int score = 0;
   int? selected;
@@ -120,6 +127,30 @@ class _QuizPageState extends State<QuizPage> {
   Question get q => questions[index];
 
   Future<void> _speakQuestion() async {
+    await _stopSpeaking();
+    setState(() { _isSpeaking = true; _voiceError = null; });
+    if (_neuralTtsEndpoint.isNotEmpty) {
+      try {
+        final response = await http.post(
+          Uri.parse(_neuralTtsEndpoint),
+          headers: const {'Content-Type': 'application/json'},
+          body: '{"text":${_jsonEncode(q.text)}}',
+        ).timeout(const Duration(seconds: 35));
+        if (response.statusCode != 200) {
+          throw Exception('Сервис озвучивания ответил: ${response.statusCode}');
+        }
+        await _audioPlayer.play(BytesSource(Uint8List.fromList(response.bodyBytes)));
+        _usingNeuralVoice = true;
+        _audioPlayer.onPlayerComplete.listen((_) {
+          if (mounted) setState(() { _isSpeaking = false; _usingNeuralVoice = false; });
+        });
+        return;
+      } catch (e) {
+        _voiceError = 'Нейроголос временно недоступен. Включён голос телефона.';
+      }
+    } else {
+      _voiceError = 'Нейроголос подключается; пока используется голос телефона.';
+    }
     try {
       await _tts.setLanguage('ru-RU');
       await _tts.setSpeechRate(0.43);
@@ -127,21 +158,28 @@ class _QuizPageState extends State<QuizPage> {
       await _tts.setVolume(1.0);
       _tts.setCompletionHandler(() { if (mounted) setState(() => _isSpeaking = false); });
       _tts.setCancelHandler(() { if (mounted) setState(() => _isSpeaking = false); });
-      setState(() => _isSpeaking = true);
       await _tts.speak(q.text);
     } catch (_) {
-      if (mounted) setState(() => _isSpeaking = false);
+      if (mounted) setState(() { _isSpeaking = false; _voiceError = 'Не удалось запустить озвучивание.'; });
     }
   }
 
+  String _jsonEncode(String value) => value
+      .replaceAll(r'\\', r'\\\\')
+      .replaceAll('"', r'\\"')
+      .replaceAll('\n', r'\\n')
+      .replaceAll('\r', r'\\r');
+
   Future<void> _stopSpeaking() async {
     await _tts.stop();
-    if (mounted) setState(() => _isSpeaking = false);
+    await _audioPlayer.stop();
+    if (mounted) setState(() { _isSpeaking = false; _usingNeuralVoice = false; });
   }
 
   @override
   void dispose() {
     _tts.stop();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
@@ -262,9 +300,10 @@ class _QuizPageState extends State<QuizPage> {
                     const SizedBox(height: 12),
                     Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(
                       onPressed: _isSpeaking ? _stopSpeaking : _speakQuestion,
-                      icon: Icon(_isSpeaking ? Icons.stop_circle_outlined : Icons.volume_up_rounded),
-                      label: Text(_isSpeaking ? 'Остановить' : 'Прослушать вопрос'),
+                      icon: Icon(_isSpeaking ? Icons.stop_circle_outlined : Icons.record_voice_over_rounded),
+                      label: Text(_isSpeaking ? 'Остановить' : 'Слушать нежным голосом'),
                     )),
+                    if (_voiceError != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_voiceError!, style: const TextStyle(fontSize: 12, color: Color(0xFF718096)))),
                     const SizedBox(height: 12),
                     ...List.generate(q.options.length, _optionTile),
                     if (checked) _feedback(),
