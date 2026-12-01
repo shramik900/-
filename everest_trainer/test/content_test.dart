@@ -52,4 +52,43 @@ void main() {
     expect(ticket.questions[3].text, contains('Найди лишнее'));
     expect(ticket.questions[19].text, contains('Сколько всего деревьев'));
   });
+
+  test('ticket 5 has 20 valid mixed questions', () async {
+    final ticket = await loadTicket('content/ticket_05.json');
+    expect(ticket.number, 5);
+    expect(ticket.questions, hasLength(20));
+    for (final question in ticket.questions) {
+      expect(question.options, hasLength(4));
+      expect(question.answer, inInclusiveRange(0, question.options.length - 1));
+      expect(question.explanation, isNotEmpty);
+    }
+    expect(ticket.questions[0].text, contains('корень'));
+    expect(ticket.questions[19].text, contains('осадков'));
+  });
+
+  test('ticket 6 has 20 valid mixed questions', () async {
+    final ticket = await loadTicket('content/ticket_06.json');
+    expect(ticket.number, 6);
+    expect(ticket.questions, hasLength(20));
+    for (final question in ticket.questions) {
+      expect(question.options, hasLength(4));
+      expect(question.answer, inInclusiveRange(0, question.options.length - 1));
+      expect(question.explanation, isNotEmpty);
+    }
+    expect(ticket.questions[0].text, contains('бабочка'));
+    expect(ticket.questions[19].text, contains('мешков'));
+  });
+
+  test('ticket 7 has 20 valid mixed questions', () async {
+    final ticket = await loadTicket('content/ticket_07.json');
+    expect(ticket.number, 7);
+    expect(ticket.questions, hasLength(20));
+    for (final question in ticket.questions) {
+      expect(question.options, hasLength(4));
+      expect(question.answer, inInclusiveRange(0, question.options.length - 1));
+      expect(question.explanation, isNotEmpty);
+    }
+    expect(ticket.questions[0].text, contains('звезда'));
+    expect(ticket.questions[19].text, contains('мешков'));
+  });
 }
