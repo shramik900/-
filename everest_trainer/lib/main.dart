@@ -103,12 +103,18 @@ class _HomePageState extends State<HomePage> {
       final second = jsonDecode(await rootBundle.loadString('content/ticket_02.json')) as Map<String, dynamic>;
       final third = jsonDecode(await rootBundle.loadString('content/ticket_03_logic.json')) as Map<String, dynamic>;
       final fourth = jsonDecode(await rootBundle.loadString('content/ticket_04.json')) as Map<String, dynamic>;
+      final fifth = jsonDecode(await rootBundle.loadString('content/ticket_05.json')) as Map<String, dynamic>;
+      final sixth = jsonDecode(await rootBundle.loadString('content/ticket_06.json')) as Map<String, dynamic>;
+      final seventh = jsonDecode(await rootBundle.loadString('content/ticket_07.json')) as Map<String, dynamic>;
       if (mounted) {
         setState(() {
           best = prefs.getInt('best_score') ?? 0;
           tickets.add(Ticket.fromJson(second));
           tickets.add(Ticket.fromJson(third));
           tickets.add(Ticket.fromJson(fourth));
+          tickets.add(Ticket.fromJson(fifth));
+          tickets.add(Ticket.fromJson(sixth));
+          tickets.add(Ticket.fromJson(seventh));
           loading = false;
         });
       }
