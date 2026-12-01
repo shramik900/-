@@ -179,7 +179,8 @@ class _HomePageState extends State<HomePage> {
 }
 
 class QuizPage extends StatefulWidget {
-  const QuizPage({super.key});
+  final Ticket ticket;
+  const QuizPage({super.key, required this.ticket});
   @override
   State<QuizPage> createState() => _QuizPageState();
 }
@@ -196,7 +197,8 @@ class _QuizPageState extends State<QuizPage> {
   bool checked = false;
   bool finished = false;
 
-  List<Question> get questions => widget.ticket.questions;\n  Question get q => questions[index];
+  List<Question> get questions => widget.ticket.questions;\n  List<Question> get questions => widget.ticket.questions;
+  Question get q => questions[index];
 
   Future<void> _speakQuestion() async {
     await _stopSpeaking();
