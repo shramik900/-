@@ -34,3 +34,5 @@ flutter:
     - content/ticket_11_eto_znayut_vse.json
     - content/ticket_12_municipal_olympiad.json
     - content/ticket_13_rostkonkurs_style.json
+    - content/ticket_14_everest_reasoning.json
+    - content/ticket_15_everest_challenge.json
