@@ -108,100 +108,333 @@ class QuizPage extends StatefulWidget {
 }
 
 class _QuizPageState extends State<QuizPage> {
-  int index = 0, score = 0;
+  int index = 0;
+  int score = 0;
   int? selected;
   bool checked = false;
   bool finished = false;
+
   Question get q => questions[index];
+
   void _answer() {
     if (selected == null || checked) return;
-    setState(() { checked = true; if (selected == q.answer) score++; });
+    setState(() {
+      checked = true;
+      if (selected == q.answer) score++;
+    });
   }
+
   void _next() {
     if (index == questions.length - 1) {
       setState(() => finished = true);
-    } else {
-      setState(() { index++; selected = null; checked = false; });
+      return;
     }
+    setState(() {
+      index++;
+      selected = null;
+      checked = false;
+    });
   }
+
   Future<bool> _leave() async {
     if (finished) return true;
-    return await showDialog<bool>(context: context, builder: (c) => AlertDialog(title: const Text('Завершить тренировку?'), content: const Text('Текущий результат этой попытки не будет сохранён.'), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Продолжить')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Выйти'))])) ?? false;
+    final shouldLeave = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Завершить тренировку?'),
+        content: const Text('Текущий результат этой попытки не будет сохранён.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Продолжить'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Выйти'),
+          ),
+        ],
+      ),
+    );
+    return shouldLeave ?? false;
   }
+
   @override
-  Widget build(BuildContext context) => PopScope(canPop: finished, onPopInvokedWithResult: (didPop, result) async { if (!didPop && await _leave() && mounted) Navigator.pop(context); }, child: Scaffold(
-    appBar: AppBar(title: const Text('Билет № 1'), centerTitle: true, backgroundColor: Colors.transparent),
-    body: SafeArea(child: finished ? _result() : Column(children: [
-      Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 18), child: Column(children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Вопрос ${index + 1} из ${questions.length}', style: const TextStyle(fontWeight: FontWeight.w800)), Text('Баллы: $score', style: const TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w800))]),
-        const SizedBox(height: 10),
-        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (index + 1) / questions.length, minHeight: 9, backgroundColor: const Color(0xFFDCE8F5))),
-      ])),
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
-        Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFE1EBF7))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(q.text, style: const TextStyle(fontSize: 21, height: 1.35, fontWeight: FontWeight.w800, color: Color(0xFF17365D))),
-          const SizedBox(height: 20),
-          ...List.generate(q.options.length, (i) {
-            final isSelected = selected == i;
-            final isCorrect = checked && i == q.answer;
-            final isWrong = checked && isSelected && i != q.answer;
-            final color = isCorrect ? const Color(0xFFE2F7EA) : isWrong ? const Color(0xFFFFE7E5) : isSelected ? const Color(0xFFE5F1FF) : Colors.white;
-            final border = isCorrect ? const Color(0xFF36A269) : isWrong ? const Color(0xFFE16B61) : isSelected ? const Color(0xFF2878D0) : const Color(0xFFE1EBF7);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                onTap: checked ? null : () => setState(() => selected = i),
-                borderRadius: BorderRadius.circular(16),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: border, width: isSelected || isCorrect ? 2 : 1),
-                  ),
-                  child: Row(children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isCorrect ? const Color(0xFF36A269) : isWrong ? const Color(0xFFE16B61) : const Color(0xFFEAF2FB),
-                      ),
-                      child: isCorrect
-                          ? const Icon(Icons.check, color: Colors.white, size: 18)
-                          : isWrong
-                              ? const Icon(Icons.close, color: Colors.white, size: 18)
-                              : Text(String.fromCharCode(65 + i), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF315577))),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(q.options[i], style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600))),
-                  ]),
+  Widget build(BuildContext context) {
+    return WillPopScope(
+      onWillPop: _leave,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Билет № 1'),
+          centerTitle: true,
+          backgroundColor: Colors.transparent,
+        ),
+        body: SafeArea(
+          child: finished ? _result() : _questionBody(),
+        ),
+      ),
+    );
+  }
+
+  Widget _questionBody() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Вопрос ${index + 1} из ${questions.length}',
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text('Баллы: $score',
+                      style: const TextStyle(
+                        color: Color(0xFF2878D0),
+                        fontWeight: FontWeight.w800,
+                      )),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: LinearProgressIndicator(
+                  value: (index + 1) / questions.length,
+                  minHeight: 9,
+                  backgroundColor: const Color(0xFFDCE8F5),
                 ),
               ),
-            );
-          }),
-          if (checked) Container(width: double.infinity, margin: const EdgeInsets.only(top: 6), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: selected == q.answer ? const Color(0xFFEAF8EF) : const Color(0xFFFFF5E5), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(selected == q.answer ? 'Верно! Молодец!' : 'Правильный ответ: ${q.options[q.answer]}', style: TextStyle(fontWeight: FontWeight.w900, color: selected == q.answer ? const Color(0xFF237A4A) : const Color(0xFF9B651C))),
-            const SizedBox(height: 6), Text(q.explanation, style: const TextStyle(height: 1.4)),
-          ])),
-        ]),
-      ])),
-      Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 18), child: SizedBox(width: double.infinity, child: FilledButton(onPressed: checked ? _next : selected == null ? null : _answer, style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)), child: Text(checked ? (index == questions.length - 1 ? 'Посмотреть результат' : 'Следующий вопрос') : 'Ответить', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))))),
-    ])),
-  ));
-  Widget _result() => Center(child: Padding(padding: const EdgeInsets.all(26), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-    const Text('🏆', style: TextStyle(fontSize: 70)),
-    const SizedBox(height: 12),
-    const Text('Тренировка завершена!', textAlign: TextAlign.center, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: Color(0xFF17365D))),
-    const SizedBox(height: 12),
-    Text('$score из ${questions.length} баллов', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF2878D0))),
-    const SizedBox(height: 10),
-    Text(score >= 16 ? 'Отличный результат! Так держать!' : score >= 10 ? 'Хорошая работа! Продолжай тренироваться.' : 'Не сдавайся! Повтори задания и попробуй снова.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Color(0xFF65778C))),
-    const SizedBox(height: 26),
-    SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context, score), child: const Text('На главный экран'))),
-    const SizedBox(height: 8),
-    TextButton(onPressed: () => setState(() { index = 0; score = 0; selected = null; checked = false; finished = false; }), child: const Text('Пройти ещё раз')),
-  ])));
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFE1EBF7)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      q.text,
+                      style: const TextStyle(
+                        fontSize: 21,
+                        height: 1.35,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF17365D),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    ...List.generate(q.options.length, _optionTile),
+                    if (checked) _feedback(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: checked
+                  ? _next
+                  : (selected == null ? null : _answer),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text(
+                checked
+                    ? (index == questions.length - 1
+                        ? 'Посмотреть результат'
+                        : 'Следующий вопрос')
+                    : 'Ответить',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _optionTile(int optionIndex) {
+    final isSelected = selected == optionIndex;
+    final isCorrect = checked && optionIndex == q.answer;
+    final isWrong = checked && isSelected && !isCorrect;
+    final Color tileColor = isCorrect
+        ? const Color(0xFFE2F7EA)
+        : isWrong
+            ? const Color(0xFFFFE7E5)
+            : isSelected
+                ? const Color(0xFFE5F1FF)
+                : Colors.white;
+    final Color borderColor = isCorrect
+        ? const Color(0xFF36A269)
+        : isWrong
+            ? const Color(0xFFE16B61)
+            : isSelected
+                ? const Color(0xFF2878D0)
+                : const Color(0xFFE1EBF7);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        onTap: checked
+            ? null
+            : () => setState(() => selected = optionIndex),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: tileColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: borderColor,
+              width: isSelected || isCorrect ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 15,
+                backgroundColor: isCorrect
+                    ? const Color(0xFF36A269)
+                    : isWrong
+                        ? const Color(0xFFE16B61)
+                        : const Color(0xFFEAF2FB),
+                child: isCorrect
+                    ? const Icon(Icons.check, color: Colors.white, size: 18)
+                    : isWrong
+                        ? const Icon(Icons.close, color: Colors.white, size: 18)
+                        : Text(
+                            String.fromCharCode(65 + optionIndex),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF315577),
+                            ),
+                          ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  q.options[optionIndex],
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.3,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _feedback() {
+    final correct = selected == q.answer;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: correct ? const Color(0xFFEAF8EF) : const Color(0xFFFFF5E5),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            correct ? 'Верно! Молодец!' : 'Правильный ответ: ${q.options[q.answer]}',
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              color: correct
+                  ? const Color(0xFF237A4A)
+                  : const Color(0xFF9B651C),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(q.explanation, style: const TextStyle(height: 1.4)),
+        ],
+      ),
+    );
+  }
+
+  Widget _result() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(26),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('🏆', style: TextStyle(fontSize: 70)),
+            const SizedBox(height: 12),
+            const Text(
+              'Тренировка завершена!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF17365D),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '$score из ${questions.length} баллов',
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF2878D0),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              score >= 16
+                  ? 'Отличный результат! Так держать!'
+                  : score >= 10
+                      ? 'Хорошая работа! Продолжай тренироваться.'
+                      : 'Не сдавайся! Повтори задания и попробуй снова.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 16,
+                color: Color(0xFF65778C),
+              ),
+            ),
+            const SizedBox(height: 26),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () => Navigator.pop(context, score),
+                child: const Text('На главный экран'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  index = 0;
+                  score = 0;
+                  selected = null;
+                  checked = false;
+                  finished = false;
+                });
+              },
+              child: const Text('Пройти ещё раз'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
