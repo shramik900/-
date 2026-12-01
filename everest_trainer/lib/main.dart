@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 void main() => runApp(const EverestApp());
 
@@ -14,6 +15,32 @@ class Question {
   final int answer;
   final String explanation;
   const Question(this.text, this.options, this.answer, this.explanation);
+}
+
+class Ticket {
+  final int number;
+  final String title;
+  final String sourceLabel;
+  final List<Question> questions;
+  const Ticket({required this.number, required this.title, required this.sourceLabel, required this.questions});
+
+  factory Ticket.fromJson(Map<String, dynamic> json) {
+    final rawQuestions = json['questions'] as List<dynamic>;
+    final parsed = rawQuestions.map((raw) {
+      if (raw is List) {
+        return Question(raw[0] as String, List<String>.from(raw[1] as List), raw[2] as int, raw[3] as String);
+      }
+      final item = raw as Map<String, dynamic>;
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), item['answer'] as int, item['explanation'] as String);
+    }).toList();
+    final source = json['source'] as Map<String, dynamic>?;
+    return Ticket(
+      number: json['ticket'] as int,
+      title: (json['title'] as String?) ?? 'Билет № ${json['ticket']}',
+      sourceLabel: (source?['type'] as String?) ?? 'Авторские задания',
+      questions: parsed,
+    );
+  }
 }
 
 const questions = <Question>[
@@ -58,20 +85,49 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int best = 0;
+  bool loading = true;
+  String? loadError;
+  final List<Ticket> tickets = [
+    const Ticket(number: 1, title: 'Билет № 1', sourceLabel: 'Авторские задания', questions: questions),
+  ];
+
   @override
-  void initState() { super.initState(); _load(); }
-  Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    if (mounted) setState(() => best = p.getInt('best_score') ?? 0);
+  void initState() {
+    super.initState();
+    _load();
   }
-  Future<void> _start() async {
-    final score = await Navigator.push<int>(context, MaterialPageRoute(builder: (_) => const QuizPage()));
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final second = jsonDecode(await rootBundle.loadString('assets/content/ticket_02.json')) as Map<String, dynamic>;
+      final third = jsonDecode(await rootBundle.loadString('assets/content/ticket_03_logic.json')) as Map<String, dynamic>;
+      if (mounted) {
+        setState(() {
+          best = prefs.getInt('best_score') ?? 0;
+          tickets.add(Ticket.fromJson(second));
+          tickets.add(Ticket.fromJson(third));
+          loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() {
+        best = prefs.getInt('best_score') ?? 0;
+        loading = false;
+        loadError = 'Не удалось загрузить дополнительные билеты.';
+      });
+    }
+  }
+
+  Future<void> _start(Ticket ticket) async {
+    final score = await Navigator.push<int>(context, MaterialPageRoute(builder: (_) => QuizPage(ticket: ticket)));
     if (score != null && score > best) {
       final p = await SharedPreferences.getInstance();
       await p.setInt('best_score', score);
       if (mounted) setState(() => best = score);
     }
   }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(child: ListView(padding: const EdgeInsets.all(22), children: [
@@ -85,24 +141,40 @@ class _HomePageState extends State<HomePage> {
       ])),
       const SizedBox(height: 22),
       Row(children: [
-        Expanded(child: _stat('20', 'вопросов')),
+        Expanded(child: _stat('${tickets.length}', 'билета')),
         const SizedBox(width: 12),
         Expanded(child: _stat('$best', 'лучший результат')),
       ]),
       const SizedBox(height: 22),
-      const Text('Тренировка', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF17365D))),
+      const Text('Выбери тренировку', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF17365D))),
       const SizedBox(height: 12),
-      Card(elevation: 0, color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: Color(0xFFE1EBF7))), child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Row(children: [Icon(Icons.menu_book_rounded, color: Color(0xFF2878D0), size: 28), SizedBox(width: 10), Expanded(child: Text('Билет № 1', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)))]),
-        const SizedBox(height: 8),
-        const Text('20 авторских олимпиадных заданий с подсказками и объяснениями.', style: TextStyle(color: Color(0xFF5C6E82), height: 1.4)),
-        const SizedBox(height: 16),
-        SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _start, icon: const Icon(Icons.play_arrow_rounded), label: const Text('Начать тренировку'), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)))),
-      ]))),
+      if (loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
+      if (loadError != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(loadError!, style: const TextStyle(color: Colors.red))),
+      ...tickets.map(_ticketCard),
       const SizedBox(height: 18),
-      const Text('Вопросы созданы специально для тренировки. Это не копия официального варианта олимпиады.', style: TextStyle(color: Color(0xFF718096), fontSize: 12, height: 1.4)),
+      const Text('Вопросы авторские и тренировочные. Они не выдаются за дословные оригинальные задания олимпиады.', style: TextStyle(color: Color(0xFF718096), fontSize: 12, height: 1.4)),
     ])),
   );
+
+  Widget _ticketCard(Ticket ticket) => Card(
+    elevation: 0,
+    color: Colors.white,
+    margin: const EdgeInsets.only(bottom: 12),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: Color(0xFFE1EBF7))),
+    child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        const Icon(Icons.menu_book_rounded, color: Color(0xFF2878D0), size: 28),
+        const SizedBox(width: 10),
+        Expanded(child: Text(ticket.title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
+        Text('${ticket.questions.length}', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF2878D0))),
+      ]),
+      const SizedBox(height: 8),
+      Text(ticket.number == 3 ? 'Знания об окружающем мире и логические задачи вперемешку.' : ticket.sourceLabel, style: const TextStyle(color: Color(0xFF5C6E82), height: 1.4)),
+      const SizedBox(height: 14),
+      SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => _start(ticket), icon: const Icon(Icons.play_arrow_rounded), label: const Text('Начать тренировку'), style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 15), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)))),
+    ])),
+  );
+
   Widget _stat(String value, String label) => Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE1EBF7))), child: Column(children: [Text(value, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: Color(0xFF2878D0))), const SizedBox(height: 3), Text(label, style: const TextStyle(color: Color(0xFF718096), fontSize: 12))]));
 }
 
@@ -124,7 +196,7 @@ class _QuizPageState extends State<QuizPage> {
   bool checked = false;
   bool finished = false;
 
-  Question get q => questions[index];
+  List<Question> get questions => widget.ticket.questions;\n  Question get q => questions[index];
 
   Future<void> _speakQuestion() async {
     await _stopSpeaking();
@@ -226,7 +298,7 @@ class _QuizPageState extends State<QuizPage> {
       onWillPop: _leave,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Билет № 1'),
+          title: Text(widget.ticket.title),
           centerTitle: true,
           backgroundColor: Colors.transparent,
         ),
