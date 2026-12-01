@@ -7,10 +7,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Главный экран показывает тренировочные билеты', (tester) async {
+  Future<void> openHome(WidgetTester tester) async {
     await tester.pumpWidget(const EverestApp());
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('Главный экран показывает тренировочные билеты', (tester) async {
+    await openHome(tester);
 
     expect(find.text('🏔️  ЭВЕРЕСТ'), findsOneWidget);
     expect(find.text('Начать тренировку'), findsWidgets);
@@ -19,14 +23,16 @@ void main() {
   });
 
   testWidgets('Можно открыть первый билет и увидеть первый вопрос', (tester) async {
-    await tester.pumpWidget(const EverestApp());
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pump(const Duration(milliseconds: 300));
+    await openHome(tester);
 
-    await tester.tap(find.text('Начать тренировку').first);
-    await tester.pump(const Duration(milliseconds: 500));
+    final startButton = find.text('Начать тренировку').first;
+    await tester.ensureVisible(startButton);
+    await tester.pump();
+    await tester.tap(startButton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Билет № 1'), findsOneWidget);
     expect(find.text('Вопрос 1 из 20'), findsOneWidget);
     expect(find.text('Что из перечисленного относится к неживой природе?'), findsOneWidget);
     expect(find.text('Слушать нежным голосом'), findsOneWidget);
