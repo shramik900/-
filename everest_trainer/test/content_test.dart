@@ -102,8 +102,6 @@ void main() {
     checkQuestions(ticket, 13);
     expect(ticket.sourceLabel, contains('Авторские'));
   });
-}
-
 
   test('ticket 14 has 20 advanced reasoning questions', () async {
     final ticket = await loadTicket('content/ticket_14_everest_reasoning.json');
@@ -116,3 +114,4 @@ void main() {
     checkQuestions(ticket, 15);
     expect(ticket.questions[4].text, contains('опыт'));
   });
+}
