@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -116,7 +117,6 @@ class _QuizPageState extends State<QuizPage> {
   final AudioPlayer _audioPlayer = AudioPlayer();
   static const String _neuralTtsEndpoint = String.fromEnvironment('ELEVENLABS_TTS_ENDPOINT');
   bool _isSpeaking = false;
-  bool _usingNeuralVoice = false;
   String? _voiceError;
   int index = 0;
   int score = 0;
@@ -134,15 +134,14 @@ class _QuizPageState extends State<QuizPage> {
         final response = await http.post(
           Uri.parse(_neuralTtsEndpoint),
           headers: const {'Content-Type': 'application/json'},
-          body: '{"text":${_jsonEncode(q.text)}}',
+          body: jsonEncode({'text': q.text}),
         ).timeout(const Duration(seconds: 35));
         if (response.statusCode != 200) {
           throw Exception('Сервис озвучивания ответил: ${response.statusCode}');
         }
         await _audioPlayer.play(BytesSource(Uint8List.fromList(response.bodyBytes)));
-        _usingNeuralVoice = true;
-        _audioPlayer.onPlayerComplete.listen((_) {
-          if (mounted) setState(() { _isSpeaking = false; _usingNeuralVoice = false; });
+        _audioPlayer.onPlayerComplete.first.then((_) {
+          if (mounted) setState(() => _isSpeaking = false);
         });
         return;
       } catch (e) {
@@ -164,16 +163,11 @@ class _QuizPageState extends State<QuizPage> {
     }
   }
 
-  String _jsonEncode(String value) => value
-      .replaceAll(r'\\', r'\\\\')
-      .replaceAll('"', r'\\"')
-      .replaceAll('\n', r'\\n')
-      .replaceAll('\r', r'\\r');
 
   Future<void> _stopSpeaking() async {
     await _tts.stop();
     await _audioPlayer.stop();
-    if (mounted) setState(() { _isSpeaking = false; _usingNeuralVoice = false; });
+    if (mounted) setState(() => _isSpeaking = false);
   }
 
   @override
