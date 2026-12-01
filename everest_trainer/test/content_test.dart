@@ -34,7 +34,7 @@ void main() {
     }
     expect(ticket.questions[0].text, contains('стакана'));
     expect(ticket.questions[1].text, contains('не относится'));
-    expect(ticket.questions[2].text, contains('стакан'));
-    expect(ticket.questions[3].text, contains('Продолжи ряд'));
+    expect(ticket.questions[2].text, contains('воздух занимает место'));
+    expect(ticket.questions[3].text, contains('времён года'));
   });
 }
