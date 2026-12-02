@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:everest_trainer/main.dart';
@@ -34,7 +36,7 @@ void main() {
     expect(loaded, isTrue, reason: 'Дополнительные билеты должны загрузиться до проверки кнопки');
     expect(find.text('🏔️  ЭВЕРЕСТ'), findsOneWidget);
     expect(find.text('Билет № 1'), findsWidgets);
-    expect(find.text('20'), findsWidgets);
+    expect(find.text('18'), findsWidgets);
 
     final startButton = find.text('Начать тренировку').first;
     await tester.tap(startButton);
@@ -43,8 +45,41 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    expect(find.text('Вопрос 1 из 20'), findsOneWidget);
-    expect(find.textContaining('В двух одинаковых горшках посеяли по 10 семян'), findsOneWidget);
+    expect(find.text('Вопрос 1 из 18'), findsOneWidget);
+    expect(find.textContaining('Как называется самая необходимая для жизни человека звезда?'), findsOneWidget);
     expect(find.text('Слушать нежным голосом'), findsOneWidget);
   });
 }
+
+  test('Билет 1 содержит задания из PDF и четыре интерактивных ребуса', () async {
+    final data = jsonDecode(await rootBundle.loadString('content/ticket_01_everest_2025.json')) as Map<String, dynamic>;
+    final ticket = Ticket.fromJson(data);
+    expect(ticket.number, 1);
+    expect(ticket.questions.length, 18);
+    expect(ticket.questions.first.text, contains('самая необходимая для жизни человека звезда'));
+    expect(ticket.questions.where((q) => q.taskType == 'rebus').length, 4);
+    expect(ticket.questions.where((q) => q.taskType == 'rebus').first.puzzleAnswer, 'СОЛНЦЕ');
+    expect(ticket.questions.any((q) => q.sourceLabel.contains('Оригинальное задание PDF')), isTrue);
+  });
+
+  testWidgets('Ребус собирается из фрагментов и проверяется как ответ', (tester) async {
+    final question = Question(
+      'Собери слово по фрагментам',
+      const [],
+      0,
+      'СОЛНЦЕ',
+      taskType: 'rebus',
+      puzzleItems: const ['☀️ СОЛ', 'Н', 'ЦЕ'],
+      puzzleValues: const ['СОЛ', 'Н', 'ЦЕ'],
+      puzzleAnswer: 'СОЛНЦЕ',
+    );
+    final ticket = Ticket(number: 99, title: 'Проверка ребуса', sourceLabel: 'Тест', questions: [question]);
+    await tester.pumpWidget(MaterialApp(home: QuizPage(ticket: ticket)));
+    await tester.tap(find.text('☀️ СОЛ'));
+    await tester.tap(find.text('Н'));
+    await tester.tap(find.text('ЦЕ'));
+    await tester.pump();
+    await tester.tap(find.text('Ответить'));
+    await tester.pump();
+    expect(find.text('Верно! Молодец!'), findsOneWidget);
+  });
