@@ -175,8 +175,19 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _start(Ticket ticket) async {
     final result = await Navigator.push<TicketResult>(context, MaterialPageRoute(builder: (_) => QuizPage(ticket: ticket)));
-    if (result == null || ticket.number < 0) return;
+    if (result == null) return;
     final p = await SharedPreferences.getInstance();
+    if (ticket.number < 0) {
+      final stillWrong = result.mistakes.toSet();
+      for (final entry in ticketResults.entries) {
+        final saved = (entry.value['mistakes'] as List? ?? const []).map((e) => e.toString()).where(stillWrong.contains).toList();
+        entry.value['mistakes'] = saved;
+        entry.value['lastMistakes'] = saved.length;
+      }
+      await p.setString('ticket_results', jsonEncode(ticketResults.map((k,v) => MapEntry(k.toString(),v))));
+      if (mounted) setState(() {});
+      return;
+    }
     final old = ticketResults[ticket.number];
     final oldStars = old?['stars'] as int? ?? 0;
     ticketResults[ticket.number] = {'score': result.score, 'total': result.total, 'stars': oldStars > result.stars ? oldStars : result.stars, 'lastMistakes': result.mistakes.length, 'mistakes': result.mistakes, 'attempts': (old?['attempts'] as int? ?? 0) + 1};
