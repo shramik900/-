@@ -9,6 +9,12 @@ import 'package:flutter/services.dart' show rootBundle;
 
 void main() => runApp(const EverestApp());
 
+class MatchingPair {
+  final String left;
+  final String right;
+  const MatchingPair(this.left, this.right);
+}
+
 class Question {
   final String text;
   final List<String> options;
@@ -17,7 +23,8 @@ class Question {
   final String taskType;
   final List<int> answerIndices;
   final List<int> answerOrder;
-  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.answerIndices = const [], this.answerOrder = const []});
+  final List<MatchingPair> pairs;
+  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const []});
   List<int> get correctIndices => answerIndices.isEmpty ? [answer] : answerIndices;
 }
 
@@ -36,7 +43,7 @@ class Ticket {
       }
       final item = raw as Map<String, dynamic>;
       final answers = item['answers'] == null ? <int>[] : List<int>.from(item['answers'] as List);
-      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: (item['taskType'] as String?) ?? 'single_choice', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List));
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: (item['taskType'] as String?) ?? 'single_choice', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList());
     }).toList();
     final source = json['source'] as Map<String, dynamic>?;
     return Ticket(
@@ -266,6 +273,8 @@ class _QuizPageState extends State<QuizPage> {
   int score = 0;
   final Set<int> selected = <int>{};
   final List<int> orderedSelected = <int>[];
+  int? selectedLeftPair;
+  final Map<int, int> matchingSelected = <int, int>{};
   bool checked = false;
   bool finished = false;
   final List<String> mistakes = [];
@@ -328,7 +337,7 @@ class _QuizPageState extends State<QuizPage> {
     if ((q.taskType == 'ordering' ? orderedSelected.isEmpty : selected.isEmpty) || checked) return;
     setState(() {
       checked = true;
-      final correct = q.taskType == 'ordering' ? _isOrderCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+      final correct = q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
       if (correct) { score++; } else { mistakes.add(q.text); }
     });
   }
@@ -343,6 +352,8 @@ class _QuizPageState extends State<QuizPage> {
       index++;
       selected.clear();
       orderedSelected.clear();
+      selectedLeftPair = null;
+      matchingSelected.clear();
       checked = false;
     });
   }
@@ -453,7 +464,8 @@ class _QuizPageState extends State<QuizPage> {
                       const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Нажимай на пункты в правильной последовательности', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
                       if (orderedSelected.isNotEmpty) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: checked ? null : () => setState(() => orderedSelected.clear()), icon: const Icon(Icons.refresh), label: const Text('Сбросить порядок'))),
                     ],
-                    ...List.generate(q.options.length, _optionTile),
+                    if (q.taskType == 'matching') _matchingBoard(),
+                    if (q.taskType != 'matching') ...List.generate(q.options.length, _optionTile),
                     if (checked) _feedback(),
                   ],
                 ),
@@ -468,7 +480,7 @@ class _QuizPageState extends State<QuizPage> {
             child: FilledButton(
               onPressed: checked
                   ? _next
-                  : ((q.taskType == 'ordering' ? orderedSelected.isEmpty : selected.isEmpty) ? null : _answer),
+                  : ((q.taskType == 'ordering' ? orderedSelected.isEmpty : q.taskType == 'matching' ? matchingSelected.length != q.pairs.length : selected.isEmpty) ? null : _answer),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -489,6 +501,69 @@ class _QuizPageState extends State<QuizPage> {
       ],
     );
   }
+
+  Widget _matchingBoard() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Сначала выбери понятие слева, затем его объяснение справа.', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700)),
+        const SizedBox(height: 12),
+        ...List.generate(q.pairs.length, (leftIndex) {
+          final chosenRight = matchingSelected[leftIndex];
+          final isCorrect = checked && chosenRight == leftIndex;
+          final color = checked ? (isCorrect ? const Color(0xFFE2F7EA) : const Color(0xFFFFE7E5)) : selectedLeftPair == leftIndex ? const Color(0xFFE5F1FF) : Colors.white;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: InkWell(
+              onTap: checked ? null : () => setState(() => selectedLeftPair = leftIndex),
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14), border: Border.all(color: selectedLeftPair == leftIndex ? const Color(0xFF2878D0) : const Color(0xFFE1EBF7), width: selectedLeftPair == leftIndex ? 2 : 1)),
+                child: Row(children: [
+                  CircleAvatar(radius: 13, child: Text('${leftIndex + 1}')),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(q.pairs[leftIndex].left, style: const TextStyle(fontWeight: FontWeight.w700))),
+                  if (chosenRight != null) const Icon(Icons.link, color: Color(0xFF2878D0)),
+                ]),
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 8),
+        const Text('Выбери подходящее объяснение:', style: TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        ...List.generate(q.pairs.length, (rightIndex) {
+          int? owner;
+          for (final entry in matchingSelected.entries) {
+            if (entry.value == rightIndex) { owner = entry.key; break; }
+          }
+          final used = owner != null;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: InkWell(
+              onTap: checked || selectedLeftPair == null || (used && owner != selectedLeftPair) ? null : () => setState(() {
+                matchingSelected.remove(selectedLeftPair);
+                matchingSelected[selectedLeftPair!] = rightIndex;
+                selectedLeftPair = null;
+              }),
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(color: used ? const Color(0xFFEAF2FB) : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFE1EBF7))),
+                child: Text('${String.fromCharCode(65 + rightIndex)}. ${q.pairs[rightIndex].right}', style: const TextStyle(fontWeight: FontWeight.w600)),
+              ),
+            ),
+          );
+        }),
+        if (!checked) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: matchingSelected.isEmpty ? null : () => setState(() { matchingSelected.clear(); selectedLeftPair = null; }), icon: const Icon(Icons.refresh), label: const Text('Сбросить пары'))),
+      ],
+    );
+  }
+
+  bool _isMatchingCorrect() => matchingSelected.length == q.pairs.length && List.generate(q.pairs.length, (i) => matchingSelected[i] == i).every((v) => v);
 
   Widget _optionTile(int optionIndex) {
     final isSelected = q.taskType == 'ordering' ? orderedSelected.contains(optionIndex) : selected.contains(optionIndex);
@@ -579,7 +654,7 @@ class _QuizPageState extends State<QuizPage> {
   bool _isOrderCorrect() => orderedSelected.length == q.answerOrder.length && List.generate(q.answerOrder.length, (i) => orderedSelected[i] == q.answerOrder[i]).every((v) => v);
 
   Widget _feedback() {
-    final correct = q.taskType == 'ordering' ? _isOrderCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+    final correct = q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 6),
@@ -592,7 +667,7 @@ class _QuizPageState extends State<QuizPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            correct ? 'Верно! Молодец!' : q.taskType == 'ordering' ? 'Правильный порядок: ${q.answerOrder.map((i) => q.options[i]).join(' → ')}' : 'Правильный ответ: ${q.correctIndices.map((i) => q.options[i]).join(', ')}',
+            correct ? 'Верно! Молодец!' : q.taskType == 'ordering' ? 'Правильный порядок: ${q.answerOrder.map((i) => q.options[i]).join(' → ')}' : q.taskType == 'matching' ? 'Правильные пары: ${q.pairs.map((p) => '${p.left} — ${p.right}').join('; ')}' : 'Правильный ответ: ${q.correctIndices.map((i) => q.options[i]).join(', ')}',
             style: TextStyle(
               fontWeight: FontWeight.w900,
               color: correct
