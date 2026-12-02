@@ -857,7 +857,7 @@ class _QuizPageState extends State<QuizPage> {
 
   bool _isMatchingCorrect() => matchingSelected.length == q.pairs.length && List.generate(q.pairs.length, (i) => matchingSelected[i] == i).every((v) => v);
 
-  bool _isCurrentAnswerCorrect() => q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : q.taskType == 'rebus' && q.puzzleAnswer.isNotEmpty ? _rebusController.text.replaceAll(RegExp(r'\\s+'), '').toUpperCase() == q.puzzleAnswer.replaceAll(RegExp(r'\\s+'), '').toUpperCase() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+  bool _isCurrentAnswerCorrect() => q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : q.taskType == 'rebus' && q.puzzleAnswer.isNotEmpty ? _rebusController.text.replaceAll(RegExp(r'\s+'), '').toUpperCase() == q.puzzleAnswer.replaceAll(RegExp(r'\s+'), '').toUpperCase() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
 
   Widget _optionTile(int optionIndex) {
     final isSelected = q.taskType == 'ordering' ? orderedSelected.contains(optionIndex) : selected.contains(optionIndex);
