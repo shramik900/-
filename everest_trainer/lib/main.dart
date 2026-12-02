@@ -29,7 +29,9 @@ class Question {
   final List<int> answerOrder;
   final List<MatchingPair> pairs;
   final List<int> rightOrder;
-  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.hint = 'Вспомни изученное правило и внимательно сравни варианты.', this.difficulty = 'Средний', this.visualType = '', this.sourceLabel = 'Авторское задание', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const []});
+  final List<String> puzzleItems;
+  final List<String> logicClues;
+  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.hint = 'Вспомни изученное правило и внимательно сравни варианты.', this.difficulty = 'Средний', this.visualType = '', this.sourceLabel = 'Авторское задание', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const [], this.puzzleItems = const [], this.logicClues = const []});
   List<int> get correctIndices => answerIndices.isEmpty ? [answer] : answerIndices;
 }
 
@@ -43,6 +45,8 @@ String _normalizeTaskType(String value) {
   if (v == 'odd_one_out' || v.contains('лиш')) return 'odd_one_out';
   if (v == 'true_false' || v.contains('верно') || v.contains('неверно')) return 'true_false';
   if (v == 'who_am_i' || v.contains('кто я') || v.contains('угадай по описанию')) return 'who_am_i';
+  if (v == 'rebus' || v.contains('ребус')) return 'rebus';
+  if (v == 'logic' || v.contains('логик') || v.contains('задача на рассуждение')) return 'logic';
   return 'single_choice';
 }
 
@@ -61,7 +65,7 @@ class Ticket {
       }
       final item = raw as Map<String, dynamic>;
       final answers = item['answers'] == null ? <int>[] : List<int>.from(item['answers'] as List);
-      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: _normalizeTaskType((item['taskType'] as String?) ?? 'single_choice'), hint: (item['hint'] as String?) ?? 'Вспомни изученное правило и внимательно сравни варианты.', difficulty: (item['difficulty'] as String?) ?? 'Средний', visualType: (item['visualType'] as String?) ?? '', sourceLabel: (item['sourceLabel'] as String?) ?? 'Авторское задание', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List));
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: _normalizeTaskType((item['taskType'] as String?) ?? 'single_choice'), hint: (item['hint'] as String?) ?? 'Вспомни изученное правило и внимательно сравни варианты.', difficulty: (item['difficulty'] as String?) ?? 'Средний', visualType: (item['visualType'] as String?) ?? '', sourceLabel: (item['sourceLabel'] as String?) ?? 'Авторское задание', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List), puzzleItems: item['puzzleItems'] == null ? const [] : List<String>.from(item['puzzleItems'] as List), logicClues: item['logicClues'] == null ? const [] : List<String>.from(item['logicClues'] as List));
     }).toList();
     final source = json['source'] as Map<String, dynamic>?;
     return Ticket(
@@ -518,6 +522,8 @@ class _QuizPageState extends State<QuizPage> {
                     if (q.taskType == 'odd_one_out') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Найди лишний вариант', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
                     if (q.taskType == 'true_false') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Определи, верно ли утверждение', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
                     if (q.taskType == 'who_am_i') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Прочитай описание и отгадай', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
+                    if (q.taskType == 'rebus') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Собери слово по картинке и буквам', style: TextStyle(color: Color(0xFF9B651C), fontWeight: FontWeight.w700))),
+                    if (q.taskType == 'logic') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Рассуждай по шагам', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
                     if (!checked) Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => setState(() => hintVisible = !hintVisible), icon: const Icon(Icons.lightbulb_outline), label: Text(hintVisible ? 'Скрыть подсказку' : 'Подсказка'))),
                     if (hintVisible && !checked) Container(width: double.infinity, margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFFFF8E7), borderRadius: BorderRadius.circular(12)), child: Text(q.hint, style: const TextStyle(color: Color(0xFF805A16)))),
                     if (q.taskType == 'multi_select') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Выбери все подходящие варианты', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
@@ -525,6 +531,8 @@ class _QuizPageState extends State<QuizPage> {
                       const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Нажимай на пункты в правильной последовательности', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
                       if (orderedSelected.isNotEmpty) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: checked ? null : () => setState(() => orderedSelected.clear()), icon: const Icon(Icons.refresh), label: const Text('Сбросить порядок'))),
                     ],
+                    if (q.taskType == 'rebus') _rebusBoard(),
+                    if (q.taskType == 'logic') _logicBoard(),
                     if (q.taskType == 'matching') _matchingBoard(),
                     if (q.taskType != 'matching') ...List.generate(q.options.length, _optionTile),
                     if (checked) _feedback(),
@@ -604,6 +612,49 @@ class _QuizPageState extends State<QuizPage> {
         const SizedBox(height: 10),
         ...rows.map((row) => Padding(padding: const EdgeInsets.only(bottom: 7), child: Row(children: [Icon(row.$1, size: 19, color: const Color(0xFF2878D0)), const SizedBox(width: 9), Expanded(child: Text(row.$2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)))]))),
         const Text('Справочная схема, не в масштабе.', style: TextStyle(fontSize: 10, color: Color(0xFF718096))),
+      ]),
+    );
+  }
+
+  Widget _rebusBoard() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: const Color(0xFFFFF8E7), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFF0D99B))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Row(children: [Icon(Icons.extension_rounded, color: Color(0xFF9B651C)), SizedBox(width: 8), Text('Разгадай ребус', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF805A16)))]),
+        const SizedBox(height: 12),
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 8, children: q.puzzleItems.map((part) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFE8D7A8))),
+          child: Text(part, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: Color(0xFF5D4A25))),
+        )).toList()),
+        const SizedBox(height: 8),
+        const Text('Соедини изображение и буквы, затем выбери получившееся слово.', style: TextStyle(fontSize: 12, color: Color(0xFF805A16))),
+      ]),
+    );
+  }
+
+  Widget _logicBoard() {
+    if (q.logicClues.isEmpty) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(color: const Color(0xFFF1F7FF), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFD9E8FA))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Row(children: [Icon(Icons.psychology_alt_rounded, color: Color(0xFF2878D0)), SizedBox(width: 8), Text('Логические подсказки', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF17365D)))]),
+        const SizedBox(height: 10),
+        ...List.generate(q.logicClues.length, (i) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            CircleAvatar(radius: 12, backgroundColor: const Color(0xFFDCEBFA), child: Text('${i + 1}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF245B91)))),
+            const SizedBox(width: 9),
+            Expanded(child: Text(q.logicClues[i], style: const TextStyle(height: 1.35, fontWeight: FontWeight.w600))),
+          ]),
+        )),
+        const Text('Используй все подсказки и выбери вывод, который из них следует.', style: TextStyle(fontSize: 12, color: Color(0xFF52708E))),
       ]),
     );
   }
