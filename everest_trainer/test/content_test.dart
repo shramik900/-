@@ -24,6 +24,13 @@ void main() {
         expect(answer, inInclusiveRange(0, question.options.length - 1));
       }
       if (question.taskType == 'multi_select') expect(question.correctIndices.length, greaterThan(1));
+      if (question.taskType == 'ordering') {
+        expect(question.answerOrder, hasLength(question.options.length));
+        expect(question.answerOrder.toSet(), hasLength(question.options.length));
+        for (final item in question.answerOrder) {
+          expect(item, inInclusiveRange(0, question.options.length - 1));
+        }
+      }
       expect(question.explanation, isNotEmpty);
     }
   }
