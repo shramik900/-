@@ -20,7 +20,7 @@ void main() {
       expect(question.hint, isNotEmpty);
       expect(question.difficulty, anyOf(['Лёгкий', 'Средний', 'Олимпиадный']));
       if (question.visualType.isNotEmpty) expect(question.visualType, anyOf(['map_legend', 'world_map', 'russia_tatarstan', 'air_experiment', 'plant_parts', 'weather_tools', 'food_chain', 'seed_dispersal', 'space_objects', 'compass', 'water_cycle']));
-      if (question.taskType == 'matching') {
+      if (question.taskType == 'matching' || question.pairs.isNotEmpty) {
         expect(question.pairs.length, greaterThanOrEqualTo(2));
         expect(question.pairs.map((p) => p.left).toSet().length, question.pairs.length);
         expect(question.pairs.map((p) => p.right).toSet().length, question.pairs.length);
