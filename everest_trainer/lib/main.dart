@@ -414,7 +414,7 @@ class _QuizPageState extends State<QuizPage> {
       : q.taskType == 'matching'
           ? matchingSelected.length == q.pairs.length
           : q.taskType == 'rebus' && q.puzzleAnswer.isNotEmpty
-              ? selectedPuzzleParts.length == q.puzzleAnswer.length
+              ? selectedPuzzleParts.length == q.puzzleItems.length
               : q.taskType == 'multi_select'
                   ? selected.length == q.correctIndices.length
                   : selected.isNotEmpty;
@@ -566,7 +566,7 @@ class _QuizPageState extends State<QuizPage> {
                     if (q.taskType == 'rebus') _rebusBoard(),
                     if (q.taskType == 'logic') _logicBoard(),
                     if (q.taskType == 'matching') _matchingBoard(),
-                    if (q.taskType != 'matching' && q.taskType != 'rebus') ...List.generate(q.options.length, _optionTile),
+                    if (q.taskType != 'matching' && (q.taskType != 'rebus' || q.puzzleAnswer.isEmpty)) ...List.generate(q.options.length, _optionTile),
                     if (checked) _feedback(),
                   ],
                 ),
