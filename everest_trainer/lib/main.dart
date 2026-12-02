@@ -932,7 +932,7 @@ class _QuizPageState extends State<QuizPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            correct ? 'Верно! Молодец!' : q.taskType == 'ordering' ? 'Правильный порядок: ${q.answerOrder.map((i) => q.options[i]).join(' → ')}' : q.taskType == 'matching' ? 'Правильные пары: ${q.pairs.map((p) => '${p.left} — ${p.right}').join('; ')}' : 'Правильный ответ: ${q.correctIndices.map((i) => q.options[i]).join(', ')}',
+            correct ? 'Верно! Молодец!' : q.taskType == 'rebus' && q.puzzleAnswer.isNotEmpty ? 'Правильное слово: ${q.puzzleAnswer}' : q.taskType == 'ordering' ? 'Правильный порядок: ${q.answerOrder.map((i) => q.options[i]).join(' → ')}' : q.taskType == 'matching' ? 'Правильные пары: ${q.pairs.map((p) => '${p.left} — ${p.right}').join('; ')}' : 'Правильный ответ: ${q.correctIndices.map((i) => q.options[i]).join(', ')}',
             style: TextStyle(
               fontWeight: FontWeight.w900,
               color: correct
