@@ -32,6 +32,22 @@ jobs:
           cache: true
       - name: Generate Android platform files
         run: flutter create . --platforms=android --project-name everest_trainer
+      - name: Install Android NDK with retry
+        shell: bash
+        run: |
+          set -euo pipefail
+          NDK_VERSION="28.2.13676358"
+          for attempt in 1 2 3; do
+            echo "Installing Android NDK $NDK_VERSION (attempt $attempt/3)"
+            if yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION"; then
+              test -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
+              exit 0
+            fi
+            rm -rf "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
+            if [ "$attempt" -lt 3 ]; then sleep 15; fi
+          done
+          echo "NDK installation failed after 3 attempts" >&2
+          exit 1
       - name: Enable internet permission for neural speech
         run: sed -i '/<manifest xmlns/a\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
       - name: Remove generated sample test
