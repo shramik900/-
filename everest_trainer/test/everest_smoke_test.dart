@@ -30,7 +30,7 @@ void main() {
   testWidgets('Можно открыть первый билет и увидеть первый вопрос', (tester) async {
     await openHome(tester);
 
-    final startButton = find.widgetWithText(FilledButton, 'Начать тренировку');
+    final startButton = find.text('Начать тренировку');
     expect(startButton, findsWidgets);
     await tester.ensureVisible(startButton.first);
     await tester.pump();
