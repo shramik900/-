@@ -16,7 +16,8 @@ class Question {
   final String explanation;
   final String taskType;
   final List<int> answerIndices;
-  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.answerIndices = const []});
+  final List<int> answerOrder;
+  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.answerIndices = const [], this.answerOrder = const []});
   List<int> get correctIndices => answerIndices.isEmpty ? [answer] : answerIndices;
 }
 
@@ -35,7 +36,7 @@ class Ticket {
       }
       final item = raw as Map<String, dynamic>;
       final answers = item['answers'] == null ? <int>[] : List<int>.from(item['answers'] as List);
-      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: (item['taskType'] as String?) ?? 'single_choice', answerIndices: answers);
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: (item['taskType'] as String?) ?? 'single_choice', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List));
     }).toList();
     final source = json['source'] as Map<String, dynamic>?;
     return Ticket(
@@ -264,6 +265,7 @@ class _QuizPageState extends State<QuizPage> {
   int index = 0;
   int score = 0;
   final Set<int> selected = <int>{};
+  final List<int> orderedSelected = <int>[];
   bool checked = false;
   bool finished = false;
   final List<String> mistakes = [];
@@ -326,7 +328,7 @@ class _QuizPageState extends State<QuizPage> {
     if (selected.isEmpty || checked) return;
     setState(() {
       checked = true;
-      final correct = selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+      final correct = q.taskType == 'ordering' ? _isOrderCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
       if (correct) { score++; } else { mistakes.add(q.text); }
     });
   }
@@ -340,6 +342,7 @@ class _QuizPageState extends State<QuizPage> {
     setState(() {
       index++;
       selected.clear();
+      orderedSelected.clear();
       checked = false;
     });
   }
@@ -446,6 +449,10 @@ class _QuizPageState extends State<QuizPage> {
                     if (_voiceError != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_voiceError!, style: const TextStyle(fontSize: 12, color: Color(0xFF718096)))),
                     const SizedBox(height: 12),
                     if (q.taskType == 'multi_select') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Выбери все подходящие варианты', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
+                    if (q.taskType == 'ordering') ...[
+                      const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Нажимай на пункты в правильной последовательности', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
+                      if (orderedSelected.isNotEmpty) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: checked ? null : () => setState(() => orderedSelected.clear()), icon: const Icon(Icons.refresh), label: const Text('Сбросить порядок'))),
+                    ],
                     ...List.generate(q.options.length, _optionTile),
                     if (checked) _feedback(),
                   ],
@@ -461,7 +468,7 @@ class _QuizPageState extends State<QuizPage> {
             child: FilledButton(
               onPressed: checked
                   ? _next
-                  : (selected.isEmpty ? null : _answer),
+                  : ((q.taskType == 'ordering' ? orderedSelected.isEmpty : selected.isEmpty) ? null : _answer),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -506,7 +513,10 @@ class _QuizPageState extends State<QuizPage> {
       padding: const EdgeInsets.only(bottom: 10),
       child: InkWell(
         onTap: checked ? null : () => setState(() {
-          if (q.taskType == 'multi_select') {
+          if (q.taskType == 'ordering') {
+            if (orderedSelected.contains(optionIndex)) { orderedSelected.remove(optionIndex); }
+            else { orderedSelected.add(optionIndex); }
+          } else if (q.taskType == 'multi_select') {
             if (isSelected) { selected.remove(optionIndex); } else { selected.add(optionIndex); }
           } else {
             selected..clear()..add(optionIndex);
@@ -532,7 +542,9 @@ class _QuizPageState extends State<QuizPage> {
                     : isWrong
                         ? const Color(0xFFE16B61)
                         : const Color(0xFFEAF2FB),
-                child: isCorrect
+                child: q.taskType == 'ordering' && orderedSelected.contains(optionIndex)
+                    ? Text('${orderedSelected.indexOf(optionIndex) + 1}', style: const TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w900))
+                    : isCorrect
                     ? const Icon(Icons.check, color: Colors.white, size: 18)
                     : isWrong
                         ? const Icon(Icons.close, color: Colors.white, size: 18)
@@ -564,8 +576,10 @@ class _QuizPageState extends State<QuizPage> {
     );
   }
 
+  bool _isOrderCorrect() => orderedSelected.length == q.answerOrder.length && List.generate(q.answerOrder.length, (i) => orderedSelected[i] == q.answerOrder[i]).every((v) => v);
+
   Widget _feedback() {
-    final correct = selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+    final correct = q.taskType == 'ordering' ? _isOrderCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 6),
@@ -578,7 +592,7 @@ class _QuizPageState extends State<QuizPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            correct ? 'Верно! Молодец!' : 'Правильный ответ: ${q.correctIndices.map((i) => q.options[i]).join(', ')}',
+            correct ? 'Верно! Молодец!' : q.taskType == 'ordering' ? 'Правильный порядок: ${q.answerOrder.map((i) => q.options[i]).join(' → ')}' : 'Правильный ответ: ${q.correctIndices.map((i) => q.options[i]).join(', ')}',
             style: TextStyle(
               fontWeight: FontWeight.w900,
               color: correct
@@ -651,6 +665,7 @@ class _QuizPageState extends State<QuizPage> {
                   index = 0;
                   score = 0;
                   selected.clear();
+                  orderedSelected.clear();
                   checked = false;
                   finished = false;
                   mistakes.clear();
