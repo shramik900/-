@@ -840,8 +840,8 @@ class _QuizPageState extends State<QuizPage> {
 class _RussiaTatarstanPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = size.width < size.height * 2.2 ? size.width / 2.2 : size.height;
-    final left = (size.width - scale * 2.2) / 2;
+    final scale = size.width < size.height * 1.2 ? size.width / 1.2 : size.height;
+    final left = (size.width - scale * 1.2) / 2;
     final top = (size.height - scale) / 2;
     Offset p(double x, double y) => Offset(left + x * scale, top + y * scale);
     final outline = Path()
