@@ -312,6 +312,7 @@ class _QuizPageState extends State<QuizPage> {
   int? selectedLeftPair;
   final Map<int, int> matchingSelected = <int, int>{};
   bool checked = false;
+  bool hintVisible = false;
   bool finished = false;
   final List<String> mistakes = [];
 
