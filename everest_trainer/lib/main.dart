@@ -274,7 +274,7 @@ class _HomePageState extends State<HomePage> {
       if (loadError != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(loadError!, style: const TextStyle(color: Colors.red))),
       ...tickets.map(_ticketCard),
       const SizedBox(height: 18),
-      const Text('Вопросы авторские и тренировочные. Они не выдаются за дословные оригинальные задания олимпиады.', style: TextStyle(color: Color(0xFF718096), fontSize: 12, height: 1.4)),
+      const Text('В первом билете — задания из исходного PDF «Эверест» 2025 года и отдельно отмеченные интерактивные адаптации. Остальные билеты содержат авторские тренировочные задания.', style: TextStyle(color: Color(0xFF718096), fontSize: 12, height: 1.4)),
     ])),
   );
 
@@ -297,7 +297,7 @@ class _HomePageState extends State<HomePage> {
         Text('Попыток: ${ticketResults[ticket.number]!['attempts']}', style: const TextStyle(color: Color(0xFF718096), fontSize: 12)),
         const SizedBox(height: 8),
       ] else ...[
-        const Text('Правильно: — / 20  •  Ошибок: 0  •  Попыток: 0', style: TextStyle(color: Color(0xFF718096), fontSize: 12)),
+        Text('Правильно: — / ${ticket.questions.length}  •  Ошибок: 0  •  Попыток: 0', style: TextStyle(color: Color(0xFF718096), fontSize: 12)),
         const SizedBox(height: 8),
       ],
       const Text('Знания об окружающем мире и логические задания вперемешку.', style: TextStyle(color: Color(0xFF5C6E82), height: 1.4)),
