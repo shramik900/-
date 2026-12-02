@@ -24,7 +24,8 @@ class Question {
   final List<int> answerIndices;
   final List<int> answerOrder;
   final List<MatchingPair> pairs;
-  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const []});
+  final List<int> rightOrder;
+  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const []});
   List<int> get correctIndices => answerIndices.isEmpty ? [answer] : answerIndices;
 }
 
@@ -43,7 +44,7 @@ class Ticket {
       }
       final item = raw as Map<String, dynamic>;
       final answers = item['answers'] == null ? <int>[] : List<int>.from(item['answers'] as List);
-      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: (item['taskType'] as String?) ?? 'single_choice', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList());
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: (item['taskType'] as String?) ?? 'single_choice', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List));
     }).toList();
     final source = json['source'] as Map<String, dynamic>?;
     return Ticket(
@@ -535,9 +536,10 @@ class _QuizPageState extends State<QuizPage> {
         const Text('Выбери подходящее объяснение:', style: TextStyle(fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         ...List.generate(q.pairs.length, (rightIndex) {
+          final pairIndex = q.rightOrder.isEmpty ? rightIndex : q.rightOrder[rightIndex];
           int? owner;
           for (final entry in matchingSelected.entries) {
-            if (entry.value == rightIndex) { owner = entry.key; break; }
+            if (entry.value == pairIndex) { owner = entry.key; break; }
           }
           final used = owner != null;
           return Padding(
@@ -545,7 +547,7 @@ class _QuizPageState extends State<QuizPage> {
             child: InkWell(
               onTap: checked || selectedLeftPair == null || (used && owner != selectedLeftPair) ? null : () => setState(() {
                 matchingSelected.remove(selectedLeftPair);
-                matchingSelected[selectedLeftPair!] = rightIndex;
+                matchingSelected[selectedLeftPair!] = pairIndex;
                 selectedLeftPair = null;
               }),
               borderRadius: BorderRadius.circular(14),
@@ -553,7 +555,7 @@ class _QuizPageState extends State<QuizPage> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(color: used ? const Color(0xFFEAF2FB) : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFE1EBF7))),
-                child: Text('${String.fromCharCode(65 + rightIndex)}. ${q.pairs[rightIndex].right}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                child: Text('${String.fromCharCode(65 + rightIndex)}. ${q.pairs[pairIndex].right}', style: const TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
           );
