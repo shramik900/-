@@ -50,7 +50,7 @@ void main() {
     expect(find.text('Слушать нежным голосом'), findsOneWidget);
   });
 
-  test('Билет 1 содержит задания из PDF и четыре интерактивных ребуса', () async {
+  testWidgets('Билет 1 содержит задания из PDF и четыре интерактивных ребуса', (tester) async {
     final data = jsonDecode(await rootBundle.loadString('content/ticket_01_everest_2025.json')) as Map<String, dynamic>;
     final ticket = Ticket.fromJson(data);
     expect(ticket.number, 1);
