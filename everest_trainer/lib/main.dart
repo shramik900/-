@@ -372,6 +372,7 @@ class _QuizPageState extends State<QuizPage> {
     }
     setState(() {
       index++;
+      hintVisible = false;
       selected.clear();
       orderedSelected.clear();
       selectedLeftPair = null;
