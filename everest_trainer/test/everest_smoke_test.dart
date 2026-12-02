@@ -49,7 +49,6 @@ void main() {
     expect(find.textContaining('Как называется самая необходимая для жизни человека звезда?'), findsOneWidget);
     expect(find.text('Слушать нежным голосом'), findsOneWidget);
   });
-}
 
   test('Билет 1 содержит задания из PDF и четыре интерактивных ребуса', () async {
     final data = jsonDecode(await rootBundle.loadString('content/ticket_01_everest_2025.json')) as Map<String, dynamic>;
@@ -87,3 +86,4 @@ void main() {
     await tester.pump();
     expect(find.text('Верно! Молодец!'), findsOneWidget);
   });
+}
