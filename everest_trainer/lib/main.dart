@@ -334,7 +334,7 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   void _answer() {
-    if ((q.taskType == 'ordering' ? orderedSelected.isEmpty : selected.isEmpty) || checked) return;
+    if ((q.taskType == 'ordering' ? orderedSelected.isEmpty : q.taskType == 'matching' ? matchingSelected.length != q.pairs.length : selected.isEmpty) || checked) return;
     setState(() {
       checked = true;
       final correct = q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
