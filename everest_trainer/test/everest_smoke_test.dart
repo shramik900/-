@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:everest_trainer/main.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
@@ -50,7 +52,7 @@ void main() {
     expect(find.text('Слушать нежным голосом'), findsOneWidget);
   });
 
-  testWidgets('Билет 1 содержит задания из PDF и четыре интерактивных ребуса', (tester) async {
+  test('Билет 1 содержит задания из PDF и четыре интерактивных ребуса', () async {
     final data = jsonDecode(await rootBundle.loadString('content/ticket_01_everest_2025.json')) as Map<String, dynamic>;
     final ticket = Ticket.fromJson(data);
     expect(ticket.number, 1);
