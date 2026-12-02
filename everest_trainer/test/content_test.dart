@@ -19,7 +19,11 @@ void main() {
       expect(question.text, isNotEmpty);
       expect(question.options, hasLength(4));
       expect(question.options.toSet(), hasLength(4));
-      expect(question.answer, inInclusiveRange(0, question.options.length - 1));
+      expect(question.correctIndices, isNotEmpty);
+      for (final answer in question.correctIndices) {
+        expect(answer, inInclusiveRange(0, question.options.length - 1));
+      }
+      if (question.taskType == 'multi_select') expect(question.correctIndices.length, greaterThan(1));
       expect(question.explanation, isNotEmpty);
     }
   }
