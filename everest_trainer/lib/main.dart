@@ -21,15 +21,16 @@ class Question {
   final int answer;
   final String explanation;
   final String taskType;
+  final String hint;
   final List<int> answerIndices;
   final List<int> answerOrder;
   final List<MatchingPair> pairs;
   final List<int> rightOrder;
-  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const []});
+  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.hint = 'Вспомни изученное правило и внимательно сравни варианты.', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const []});
   List<int> get correctIndices => answerIndices.isEmpty ? [answer] : answerIndices;
 }
 
-class Ticket {
+String _normalizeTaskType(String value) {\n  final v = value.toLowerCase();\n  if (v == 'multi_select' || v == 'ordering' || v == 'matching' || v == 'odd_one_out' || v == 'true_false' || v == 'who_am_i') return v;\n  if (v.contains('лиш') || v.contains('классифика')) return 'odd_one_out';\n  return 'single_choice';\n}\n\nclass Ticket {
   final int number;
   final String title;
   final String sourceLabel;
@@ -44,7 +45,7 @@ class Ticket {
       }
       final item = raw as Map<String, dynamic>;
       final answers = item['answers'] == null ? <int>[] : List<int>.from(item['answers'] as List);
-      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: (item['taskType'] as String?) ?? 'single_choice', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List));
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: _normalizeTaskType((item['taskType'] as String?) ?? 'single_choice'), hint: (item['hint'] as String?) ?? 'Вспомни изученное правило и внимательно сравни варианты.', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List));
     }).toList();
     final source = json['source'] as Map<String, dynamic>?;
     return Ticket(
@@ -177,7 +178,7 @@ class _HomePageState extends State<HomePage> {
     await p.setString('ticket_results', jsonEncode(ticketResults.map((k,v) => MapEntry(k.toString(),v))));
     if (mounted) setState(() => best = newBest);
   }
-  void _openReport() => Navigator.push(context, MaterialPageRoute(builder: (_) => ProgressReportPage(tickets: tickets, results: ticketResults)));
+  void _openReport() => Navigator.push(context, MaterialPageRoute(builder: (_) => ProgressReportPage(tickets: tickets, results: ticketResults)));\n\n  Future<void> _startMistakeReview() async {\n    final wrongTexts = ticketResults.values.expand((r) => (r['mistakes'] as List? ?? const []).map((e) => e.toString())).toSet();\n    final wrongQuestions = tickets.expand((t) => t.questions).where((q) => wrongTexts.contains(q.text)).toList();\n    if (wrongQuestions.isEmpty) {\n      if (!mounted) return;\n      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Пока нет сохранённых ошибок. Сначала пройди билет.')));\n      return;\n    }\n    await _start(Ticket(number: -1, title: 'Повторение ошибок', sourceLabel: 'Повторение', questions: wrongQuestions));\n  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -197,7 +198,7 @@ class _HomePageState extends State<HomePage> {
         Expanded(child: _stat('$best', 'лучший результат')),
       ]),
       const SizedBox(height: 16),
-      SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: _openReport, icon: const Icon(Icons.assessment_outlined), label: const Text('Мой отчёт и прогресс'))),
+      SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: _openReport, icon: const Icon(Icons.assessment_outlined), label: const Text('Мой отчёт и прогресс'))),\n      const SizedBox(height: 8),\n      SizedBox(width: double.infinity, child: FilledButton.tonalIcon(onPressed: _startMistakeReview, icon: const Icon(Icons.replay_circle_filled), label: const Text('Повторить вопросы с ошибками'))),
       const SizedBox(height: 22),
       const Text('Выбери тренировку', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF17365D))),
       const SizedBox(height: 12),
@@ -338,7 +339,7 @@ class _QuizPageState extends State<QuizPage> {
     if ((q.taskType == 'ordering' ? orderedSelected.isEmpty : q.taskType == 'matching' ? matchingSelected.length != q.pairs.length : selected.isEmpty) || checked) return;
     setState(() {
       checked = true;
-      final correct = q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+      final correct = _isCurrentAnswerCorrect();
       if (correct) { score++; } else { mistakes.add(q.text); }
     });
   }
@@ -460,7 +461,7 @@ class _QuizPageState extends State<QuizPage> {
                     )),
                     if (_voiceError != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_voiceError!, style: const TextStyle(fontSize: 12, color: Color(0xFF718096)))),
                     const SizedBox(height: 12),
-                    if (q.taskType == 'multi_select') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Выбери все подходящие варианты', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
+                    if (q.taskType == 'odd_one_out') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Найди лишний вариант', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),\n                    if (q.taskType == 'true_false') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Определи, верно ли утверждение', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),\n                    if (q.taskType == 'who_am_i') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Прочитай описание и отгадай', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),\n                    if (!checked) Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => setState(() => hintVisible = !hintVisible), icon: const Icon(Icons.lightbulb_outline), label: Text(hintVisible ? 'Скрыть подсказку' : 'Подсказка'))),\n                    if (hintVisible && !checked) Container(width: double.infinity, margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFFFF8E7), borderRadius: BorderRadius.circular(12)), child: Text(q.hint, style: const TextStyle(color: Color(0xFF805A16)))),\n                    if (q.taskType == 'multi_select') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Выбери все подходящие варианты', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
                     if (q.taskType == 'ordering') ...[
                       const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Нажимай на пункты в правильной последовательности', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
                       if (orderedSelected.isNotEmpty) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: checked ? null : () => setState(() => orderedSelected.clear()), icon: const Icon(Icons.refresh), label: const Text('Сбросить порядок'))),
@@ -565,7 +566,7 @@ class _QuizPageState extends State<QuizPage> {
     );
   }
 
-  bool _isMatchingCorrect() => matchingSelected.length == q.pairs.length && List.generate(q.pairs.length, (i) => matchingSelected[i] == i).every((v) => v);
+  bool _isMatchingCorrect() => matchingSelected.length == q.pairs.length && List.generate(q.pairs.length, (i) => matchingSelected[i] == i).every((v) => v);\n\n  bool _isCurrentAnswerCorrect() => q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
 
   Widget _optionTile(int optionIndex) {
     final isSelected = q.taskType == 'ordering' ? orderedSelected.contains(optionIndex) : selected.contains(optionIndex);
@@ -656,7 +657,7 @@ class _QuizPageState extends State<QuizPage> {
   bool _isOrderCorrect() => orderedSelected.length == q.answerOrder.length && List.generate(q.answerOrder.length, (i) => orderedSelected[i] == q.answerOrder[i]).every((v) => v);
 
   Widget _feedback() {
-    final correct = q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+    final correct = _isCurrentAnswerCorrect();
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 6),
