@@ -36,3 +36,5 @@ flutter:
     - content/ticket_13_rostkonkurs_style.json
     - content/ticket_14_everest_reasoning.json
     - content/ticket_15_everest_challenge.json
+    - content/ticket_16_everest_variant_a.json
+    - content/ticket_17_everest_variant_b.json
