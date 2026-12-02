@@ -281,7 +281,8 @@
         2
       ],
       "taskType": "ordering",
-      "sourceLabel": "По материалам «Эверест», 2025 • адаптация"
+      "sourceLabel": "По материалам «Эверест», 2025 • адаптация",
+      "visualType": "food_chain"
     },
     {
       "id": 20,
