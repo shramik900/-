@@ -493,7 +493,7 @@ class _QuizPageState extends State<QuizPage> {
   Widget _optionTile(int optionIndex) {
     final isSelected = q.taskType == 'ordering' ? orderedSelected.contains(optionIndex) : selected.contains(optionIndex);
     final isCorrect = checked && q.taskType != 'ordering' && q.correctIndices.contains(optionIndex);
-    final isWrong = checked && isSelected && !isCorrect;
+    final isWrong = checked && q.taskType != 'ordering' && isSelected && !isCorrect;
     final Color tileColor = isCorrect
         ? const Color(0xFFE2F7EA)
         : isWrong
