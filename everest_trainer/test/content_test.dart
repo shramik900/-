@@ -39,6 +39,8 @@ void main() {
     13: 'content/ticket_13_rostkonkurs_style.json',
     14: 'content/ticket_14_everest_reasoning.json',
     15: 'content/ticket_15_everest_challenge.json',
+    16: 'content/ticket_16_everest_variant_a.json',
+    17: 'content/ticket_17_everest_variant_b.json',
   };
 
   for (final entry in assets.entries) {
