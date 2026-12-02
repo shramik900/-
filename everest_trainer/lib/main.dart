@@ -14,7 +14,10 @@ class Question {
   final List<String> options;
   final int answer;
   final String explanation;
-  const Question(this.text, this.options, this.answer, this.explanation);
+  final String taskType;
+  final List<int> answerIndices;
+  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.answerIndices = const []});
+  List<int> get correctIndices => answerIndices.isEmpty ? [answer] : answerIndices;
 }
 
 class Ticket {
@@ -31,7 +34,8 @@ class Ticket {
         return Question(raw[0] as String, List<String>.from(raw[1] as List), raw[2] as int, raw[3] as String);
       }
       final item = raw as Map<String, dynamic>;
-      return Question(item['text'] as String, List<String>.from(item['options'] as List), item['answer'] as int, item['explanation'] as String);
+      final answers = item['answers'] == null ? <int>[] : List<int>.from(item['answers'] as List);
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: (item['taskType'] as String?) ?? 'single_choice', answerIndices: answers);
     }).toList();
     final source = json['source'] as Map<String, dynamic>?;
     return Ticket(
@@ -259,7 +263,7 @@ class _QuizPageState extends State<QuizPage> {
   String? _voiceError;
   int index = 0;
   int score = 0;
-  int? selected;
+  final Set<int> selected = <int>{};
   bool checked = false;
   bool finished = false;
   final List<String> mistakes = [];
@@ -319,10 +323,11 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   void _answer() {
-    if (selected == null || checked) return;
+    if (selected.isEmpty || checked) return;
     setState(() {
       checked = true;
-      if (selected == q.answer) { score++; } else { mistakes.add(q.text); }
+      final correct = selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+      if (correct) { score++; } else { mistakes.add(q.text); }
     });
   }
 
@@ -334,7 +339,7 @@ class _QuizPageState extends State<QuizPage> {
     }
     setState(() {
       index++;
-      selected = null;
+      selected.clear();
       checked = false;
     });
   }
@@ -440,6 +445,7 @@ class _QuizPageState extends State<QuizPage> {
                     )),
                     if (_voiceError != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_voiceError!, style: const TextStyle(fontSize: 12, color: Color(0xFF718096)))),
                     const SizedBox(height: 12),
+                    if (q.taskType == 'multi_select') const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Выбери все подходящие варианты', style: TextStyle(color: Color(0xFF2878D0), fontWeight: FontWeight.w700))),
                     ...List.generate(q.options.length, _optionTile),
                     if (checked) _feedback(),
                   ],
@@ -455,7 +461,7 @@ class _QuizPageState extends State<QuizPage> {
             child: FilledButton(
               onPressed: checked
                   ? _next
-                  : (selected == null ? null : _answer),
+                  : (selected.isEmpty ? null : _answer),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -478,8 +484,8 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Widget _optionTile(int optionIndex) {
-    final isSelected = selected == optionIndex;
-    final isCorrect = checked && optionIndex == q.answer;
+    final isSelected = selected.contains(optionIndex);
+    final isCorrect = checked && q.correctIndices.contains(optionIndex);
     final isWrong = checked && isSelected && !isCorrect;
     final Color tileColor = isCorrect
         ? const Color(0xFFE2F7EA)
@@ -499,9 +505,13 @@ class _QuizPageState extends State<QuizPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: InkWell(
-        onTap: checked
-            ? null
-            : () => setState(() => selected = optionIndex),
+        onTap: checked ? null : () => setState(() {
+          if (q.taskType == 'multi_select') {
+            if (isSelected) { selected.remove(optionIndex); } else { selected.add(optionIndex); }
+          } else {
+            selected..clear()..add(optionIndex);
+          }
+        }),
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.all(15),
@@ -526,7 +536,9 @@ class _QuizPageState extends State<QuizPage> {
                     ? const Icon(Icons.check, color: Colors.white, size: 18)
                     : isWrong
                         ? const Icon(Icons.close, color: Colors.white, size: 18)
-                        : Text(
+                        : q.taskType == 'multi_select' && isSelected
+                            ? const Icon(Icons.check, color: Color(0xFF2878D0), size: 18)
+                            : Text(
                             String.fromCharCode(65 + optionIndex),
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
@@ -553,7 +565,7 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Widget _feedback() {
-    final correct = selected == q.answer;
+    final correct = selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 6),
@@ -566,7 +578,7 @@ class _QuizPageState extends State<QuizPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            correct ? 'Верно! Молодец!' : 'Правильный ответ: ${q.options[q.answer]}',
+            correct ? 'Верно! Молодец!' : 'Правильный ответ: ${q.correctIndices.map((i) => q.options[i]).join(', ')}',
             style: TextStyle(
               fontWeight: FontWeight.w900,
               color: correct
@@ -638,7 +650,7 @@ class _QuizPageState extends State<QuizPage> {
                 setState(() {
                   index = 0;
                   score = 0;
-                  selected = null;
+                  selected.clear();
                   checked = false;
                   finished = false;
                   mistakes.clear();
