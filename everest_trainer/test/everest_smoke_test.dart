@@ -9,8 +9,12 @@ void main() {
 
   Future<void> openHome(WidgetTester tester) async {
     await tester.pumpWidget(const EverestApp());
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pump(const Duration(milliseconds: 300));
+    // Loading all 16 JSON tickets is asynchronous; wait for the home
+    // screen to finish loading before looking for its controls.
+    for (var i = 0; i < 60 && find.text('Начать тренировку').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
   }
 
   testWidgets('Главный экран показывает тренировочные билеты', (tester) async {
