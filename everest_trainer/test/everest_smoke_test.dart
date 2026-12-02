@@ -35,7 +35,7 @@ void main() {
 
     expect(loaded, isTrue, reason: 'Дополнительные билеты должны загрузиться до проверки кнопки');
     expect(find.text('🏔️  ЭВЕРЕСТ'), findsOneWidget);
-    expect(find.text('Билет № 1'), findsWidgets);
+    expect(find.text('Эверест 2025 — оригинальный вариант, 3 класс'), findsWidgets);
     expect(find.text('18'), findsWidgets);
 
     final startButton = find.text('Начать тренировку').first;
@@ -63,6 +63,10 @@ void main() {
   });
 
   testWidgets('Ребус собирается из фрагментов и проверяется как ответ', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final question = Question(
       'Собери слово по фрагментам',
       const [],
