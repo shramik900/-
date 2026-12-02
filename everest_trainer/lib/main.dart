@@ -376,8 +376,16 @@ class _QuizPageState extends State<QuizPage> {
     super.dispose();
   }
 
+  bool get _canSubmitAnswer => q.taskType == 'ordering'
+      ? orderedSelected.length == q.answerOrder.length
+      : q.taskType == 'matching'
+          ? matchingSelected.length == q.pairs.length
+          : q.taskType == 'multi_select'
+              ? selected.length == q.correctIndices.length
+              : selected.isNotEmpty;
+
   void _answer() {
-    if ((q.taskType == 'ordering' ? orderedSelected.isEmpty : q.taskType == 'matching' ? matchingSelected.length != q.pairs.length : selected.isEmpty) || checked) return;
+    if (!_canSubmitAnswer || checked) return;
     setState(() {
       checked = true;
       final correct = _isCurrentAnswerCorrect();
@@ -531,9 +539,7 @@ class _QuizPageState extends State<QuizPage> {
           child: SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: checked
-                  ? _next
-                  : ((q.taskType == 'ordering' ? orderedSelected.isEmpty : q.taskType == 'matching' ? matchingSelected.length != q.pairs.length : selected.isEmpty) ? null : _answer),
+              onPressed: checked ? _next : (_canSubmitAnswer ? _answer : null),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
