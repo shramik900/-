@@ -38,11 +38,12 @@ void main() {
       } else {
         if (question.taskType == 'ordering') {
           expect(question.options.length, inInclusiveRange(2, 6));
+          expect(question.options.toSet(), hasLength(question.options.length));
         } else {
           final expectedOptions = question.taskType == 'true_false' ? 2 : 4;
           expect(question.options, hasLength(expectedOptions));
+          expect(question.options.toSet(), hasLength(expectedOptions));
         }
-        expect(question.options.toSet(), hasLength(expectedOptions));
         expect(question.correctIndices, isNotEmpty);
         for (final answer in question.correctIndices) {
           expect(answer, inInclusiveRange(0, question.options.length - 1));
