@@ -61,4 +61,26 @@ void main() {
       expect(ticket.sourceLabel, isNotEmpty);
     });
   }
+
+  test('all authored tickets have unique question texts', () async {
+    final seen = <String, String>{};
+    for (final entry in assets.entries) {
+      final json = jsonDecode(await rootBundle.loadString(entry.value)) as Map<String, dynamic>;
+      final questions = json['questions'] as List<dynamic>;
+      for (final raw in questions) {
+        final question = raw as Map<String, dynamic>;
+        final text = (question['text'] as String)
+            .toLowerCase()
+            .replaceAll('ё', 'е')
+            .replaceAll(RegExp(r'[^а-яa-z0-9]+'), ' ')
+            .trim()
+            .replaceAll(RegExp(r'\\s+'), ' ');
+        final location = 'ticket ${entry.key}, question ${question['id']}';
+        expect(seen.containsKey(text), isFalse,
+            reason: 'Duplicate question at $location; first seen at ${seen[text]}');
+        seen[text] = location;
+      }
+    }
+  });
+
 }
