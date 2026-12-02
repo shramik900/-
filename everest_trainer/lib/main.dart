@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' show cos, sin;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -30,8 +31,10 @@ class Question {
   final List<MatchingPair> pairs;
   final List<int> rightOrder;
   final List<String> puzzleItems;
+  final List<String> puzzleValues;
+  final String puzzleAnswer;
   final List<String> logicClues;
-  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.hint = 'Вспомни изученное правило и внимательно сравни варианты.', this.difficulty = 'Средний', this.visualType = '', this.sourceLabel = 'Авторское задание', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const [], this.puzzleItems = const [], this.logicClues = const []});
+  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.hint = 'Вспомни изученное правило и внимательно сравни варианты.', this.difficulty = 'Средний', this.visualType = '', this.sourceLabel = 'Авторское задание', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const [], this.puzzleItems = const [], this.puzzleValues = const [], this.puzzleAnswer = '', this.logicClues = const []});
   List<int> get correctIndices => answerIndices.isEmpty ? [answer] : answerIndices;
 }
 
@@ -65,7 +68,7 @@ class Ticket {
       }
       final item = raw as Map<String, dynamic>;
       final answers = item['answers'] == null ? <int>[] : List<int>.from(item['answers'] as List);
-      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: _normalizeTaskType((item['taskType'] as String?) ?? 'single_choice'), hint: (item['hint'] as String?) ?? 'Вспомни изученное правило и внимательно сравни варианты.', difficulty: (item['difficulty'] as String?) ?? 'Средний', visualType: (item['visualType'] as String?) ?? '', sourceLabel: (item['sourceLabel'] as String?) ?? 'Авторское задание', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List), puzzleItems: item['puzzleItems'] == null ? const [] : List<String>.from(item['puzzleItems'] as List), logicClues: item['logicClues'] == null ? const [] : List<String>.from(item['logicClues'] as List));
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: _normalizeTaskType((item['taskType'] as String?) ?? 'single_choice'), hint: (item['hint'] as String?) ?? 'Вспомни изученное правило и внимательно сравни варианты.', difficulty: (item['difficulty'] as String?) ?? 'Средний', visualType: (item['visualType'] as String?) ?? '', sourceLabel: (item['sourceLabel'] as String?) ?? 'Авторское задание', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List), puzzleItems: item['puzzleItems'] == null ? const [] : List<String>.from(item['puzzleItems'] as List), puzzleValues: item['puzzleValues'] == null ? const [] : List<String>.from(item['puzzleValues'] as List), puzzleAnswer: (item['puzzleAnswer'] as String?) ?? '', logicClues: item['logicClues'] == null ? const [] : List<String>.from(item['logicClues'] as List));
     }).toList();
     final source = json['source'] as Map<String, dynamic>?;
     return Ticket(
@@ -137,6 +140,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     try {
+      final first = jsonDecode(await rootBundle.loadString('content/ticket_01_everest_2025.json')) as Map<String, dynamic>;
       final second = jsonDecode(await rootBundle.loadString('content/ticket_02.json')) as Map<String, dynamic>;
       final third = jsonDecode(await rootBundle.loadString('content/ticket_03_logic.json')) as Map<String, dynamic>;
       final fourth = jsonDecode(await rootBundle.loadString('content/ticket_04.json')) as Map<String, dynamic>;
@@ -158,6 +162,7 @@ class _HomePageState extends State<HomePage> {
           best = prefs.getInt('best_score') ?? 0;
           final saved = prefs.getString('ticket_results');
           if (saved != null) { final data = jsonDecode(saved) as Map<String, dynamic>; ticketResults = data.map((k,v) => MapEntry(int.parse(k), Map<String,dynamic>.from(v as Map))); }
+          tickets[0] = Ticket.fromJson(first);
           tickets.add(Ticket.fromJson(second));
           tickets.add(Ticket.fromJson(third));
           tickets.add(Ticket.fromJson(fourth));
@@ -344,7 +349,7 @@ class _QuizPageState extends State<QuizPage> {
   final List<int> orderedSelected = <int>[];
   int? selectedLeftPair;
   final Map<int, int> matchingSelected = <int, int>{};
-  final Set<int> selectedPuzzleParts = <int>{};
+  final List<int> selectedPuzzleParts = <int>[];
   bool checked = false;
   bool hintVisible = false;
   bool finished = false;
@@ -408,9 +413,11 @@ class _QuizPageState extends State<QuizPage> {
       ? orderedSelected.length == q.answerOrder.length
       : q.taskType == 'matching'
           ? matchingSelected.length == q.pairs.length
-          : q.taskType == 'multi_select'
-              ? selected.length == q.correctIndices.length
-              : selected.isNotEmpty;
+          : q.taskType == 'rebus' && q.puzzleAnswer.isNotEmpty
+              ? selectedPuzzleParts.length == q.puzzleAnswer.length
+              : q.taskType == 'multi_select'
+                  ? selected.length == q.correctIndices.length
+                  : selected.isNotEmpty;
 
   void _answer() {
     if (!_canSubmitAnswer || checked) return;
@@ -559,7 +566,7 @@ class _QuizPageState extends State<QuizPage> {
                     if (q.taskType == 'rebus') _rebusBoard(),
                     if (q.taskType == 'logic') _logicBoard(),
                     if (q.taskType == 'matching') _matchingBoard(),
-                    if (q.taskType != 'matching') ...List.generate(q.options.length, _optionTile),
+                    if (q.taskType != 'matching' && q.taskType != 'rebus') ...List.generate(q.options.length, _optionTile),
                     if (checked) _feedback(),
                   ],
                 ),
@@ -594,7 +601,28 @@ class _QuizPageState extends State<QuizPage> {
     );
   }
 
+  Widget _plantDiagram() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 14, bottom: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: const Color(0xFFF1F9F1), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFD8EBD8))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Row(children: [Icon(Icons.eco_rounded, color: Color(0xFF32834B)), SizedBox(width: 8), Text('Строение растения', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF245B37)))]),
+        const SizedBox(height: 6),
+        SizedBox(height: 220, width: double.infinity, child: CustomPaint(painter: _PlantDiagramPainter())),
+        const Wrap(spacing: 8, runSpacing: 8, children: [
+          _PlantPartTag(color: Color(0xFF8B5A2B), name: 'Корень', detail: 'всасывает воду и соли'),
+          _PlantPartTag(color: Color(0xFF32834B), name: 'Стебель', detail: 'проводит вещества'),
+          _PlantPartTag(color: Color(0xFF32834B), name: 'Лист', detail: 'образует питательные вещества'),
+          _PlantPartTag(color: Color(0xFFD85A72), name: 'Цветок', detail: 'участвует в размножении'),
+        ]),
+      ]),
+    );
+  }
+
   Widget _visualAid() {
+    if (q.visualType == 'plant_parts') return _plantDiagram();
     final title = {
       'map_legend': 'Условные обозначения карты',
       'world_map': 'Материки Земли',
@@ -659,27 +687,31 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Widget _rebusBoard() {
+    if (q.puzzleItems.isEmpty) return const SizedBox.shrink();
+    final builtWord = selectedPuzzleParts.map((i) => (q.puzzleValues.length == q.puzzleItems.length ? q.puzzleValues[i] : q.puzzleItems[i])).join();
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: const Color(0xFFFFF8E7), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFF0D99B))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Row(children: [Icon(Icons.extension_rounded, color: Color(0xFF9B651C)), SizedBox(width: 8), Text('Разбери ребус по частям', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF805A16)))]),
+        const Row(children: [Icon(Icons.extension_rounded, color: Color(0xFF9B651C)), SizedBox(width: 8), Expanded(child: Text('Собери слово из элементов ребуса', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF805A16))))]),
         const SizedBox(height: 12),
-        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 8, children: List.generate(q.puzzleItems.length, (i) => InkWell(
-          onTap: checked ? null : () => setState(() { if (selectedPuzzleParts.contains(i)) { selectedPuzzleParts.remove(i); } else { selectedPuzzleParts.add(i); } }),
-          borderRadius: BorderRadius.circular(13),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: selectedPuzzleParts.contains(i) ? const Color(0xFFFFE7A8) : Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: selectedPuzzleParts.contains(i) ? const Color(0xFFC18A24) : const Color(0xFFE8D7A8), width: selectedPuzzleParts.contains(i) ? 2 : 1)),
-            child: Text(q.puzzleItems[i], style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: Color(0xFF5D4A25))),
-          ),
-        ))),
-        const SizedBox(height: 9),
-        Text(selectedPuzzleParts.isEmpty ? 'Нажимай на элементы в том порядке, в котором их нужно прочитать.' : 'Выбрано элементов: ${selectedPuzzleParts.length}', style: const TextStyle(fontSize: 12, color: Color(0xFF805A16))),
-        Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: selectedPuzzleParts.isEmpty || checked ? null : () => setState(() => selectedPuzzleParts.clear()), icon: const Icon(Icons.refresh), label: const Text('Сбросить'))),
+        Container(width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE8D7A8))), child: Text(builtWord.isEmpty ? 'Нажимай на фрагменты в правильном порядке' : builtWord, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, letterSpacing: 2, fontWeight: FontWeight.w900, color: Color(0xFF5D4A25)))),
+        const SizedBox(height: 12),
+        Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: List.generate(q.puzzleItems.length, (i) {
+          final isUsed = selectedPuzzleParts.contains(i);
+          return InkWell(
+            onTap: checked ? null : () => setState(() { if (isUsed) { selectedPuzzleParts.remove(i); } else { selectedPuzzleParts.add(i); } }),
+            borderRadius: BorderRadius.circular(13),
+            child: AnimatedContainer(duration: const Duration(milliseconds: 160), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(color: isUsed ? const Color(0xFFFFE7A8) : Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: isUsed ? const Color(0xFFC18A24) : const Color(0xFFE8D7A8), width: isUsed ? 2 : 1)), child: Text(q.puzzleItems[i], style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF5D4A25)))),
+          );
+        })),
+        const SizedBox(height: 8),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text('Собрано фрагментов: ${selectedPuzzleParts.length}', style: const TextStyle(fontSize: 12, color: Color(0xFF805A16))),
+          TextButton.icon(onPressed: selectedPuzzleParts.isEmpty || checked ? null : () => setState(() => selectedPuzzleParts.clear()), icon: const Icon(Icons.refresh), label: const Text('Сбросить')),
+        ]),
       ]),
     );
   }
@@ -771,7 +803,7 @@ class _QuizPageState extends State<QuizPage> {
 
   bool _isMatchingCorrect() => matchingSelected.length == q.pairs.length && List.generate(q.pairs.length, (i) => matchingSelected[i] == i).every((v) => v);
 
-  bool _isCurrentAnswerCorrect() => q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+  bool _isCurrentAnswerCorrect() => q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : q.taskType == 'rebus' && q.puzzleAnswer.isNotEmpty ? selectedPuzzleParts.map((i) => (q.puzzleValues.length == q.puzzleItems.length ? q.puzzleValues[i] : q.puzzleItems[i])).join().toUpperCase() == q.puzzleAnswer.toUpperCase() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
 
   Widget _optionTile(int optionIndex) {
     final isSelected = q.taskType == 'ordering' ? orderedSelected.contains(optionIndex) : selected.contains(optionIndex);
@@ -963,6 +995,56 @@ class _QuizPageState extends State<QuizPage> {
   }
 }
 
+
+class _PlantPartTag extends StatelessWidget {
+  final Color color; final String name; final String detail;
+  const _PlantPartTag({required this.color, required this.name, required this.detail});
+  @override Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD8EBD8))),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+      const SizedBox(width: 6),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: Color(0xFF245B37))),
+        Text(detail, style: const TextStyle(fontSize: 10, color: Color(0xFF607568))),
+      ]),
+    ]),
+  );
+}
+
+class _PlantDiagramPainter extends CustomPainter {
+  @override void paint(Canvas canvas, Size size) {
+    final cx = size.width * .5;
+    final ground = size.height * .78;
+    final stem = Paint()..color = const Color(0xFF32834B)..strokeWidth = 7..strokeCap = StrokeCap.round;
+    final root = Paint()..color = const Color(0xFF9A673B)..strokeWidth = 3..strokeCap = StrokeCap.round;
+    final leaf = Paint()..color = const Color(0xFF55A85D);
+    final vein = Paint()..color = const Color(0xFF2D7540)..strokeWidth = 1.5..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(cx, ground), Offset(cx, size.height * .22), stem);
+    canvas.drawLine(Offset(cx, ground), Offset(cx - 25, size.height * .94), root);
+    canvas.drawLine(Offset(cx, ground), Offset(cx + 24, size.height * .94), root);
+    canvas.drawLine(Offset(cx - 8, ground + 7), Offset(cx - 45, size.height * .9), root);
+    canvas.drawLine(Offset(cx + 8, ground + 7), Offset(cx + 45, size.height * .9), root);
+    canvas.drawLine(Offset(cx, size.height * .62), Offset(cx - 58, size.height * .48), stem);
+    canvas.drawLine(Offset(cx, size.height * .52), Offset(cx + 58, size.height * .38), stem);
+    canvas.save(); canvas.translate(cx - 60, size.height * .48); canvas.rotate(-.55);
+    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 62, height: 30), leaf);
+    canvas.drawLine(const Offset(-25, 0), const Offset(25, 0), vein); canvas.restore();
+    canvas.save(); canvas.translate(cx + 60, size.height * .38); canvas.rotate(.55);
+    canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 62, height: 30), leaf);
+    canvas.drawLine(const Offset(-25, 0), const Offset(25, 0), vein); canvas.restore();
+    final petal = Paint()..color = const Color(0xFFE77C91);
+    final fc = Offset(cx, size.height * .2);
+    for (var i = 0; i < 6; i++) {
+      final a = i * 3.14159 / 3;
+      canvas.drawCircle(Offset(fc.dx + 13 * cos(a), fc.dy + 13 * sin(a)), 10, petal);
+    }
+    canvas.drawCircle(fc, 8, Paint()..color = const Color(0xFFFFC84A));
+    canvas.drawLine(Offset(10, ground), Offset(size.width - 10, ground), Paint()..color = const Color(0xFFB98A58)..strokeWidth = 2);
+  }
+  @override bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
 
 class _RussiaTatarstanPainter extends CustomPainter {
   @override
