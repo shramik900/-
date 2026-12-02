@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: everest-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -42,6 +46,8 @@ jobs:
         env:
           ELEVENLABS_TTS_ENDPOINT: ${{ secrets.ELEVENLABS_TTS_ENDPOINT }}
         run: flutter build apk --release --dart-define=ELEVENLABS_TTS_ENDPOINT="$ELEVENLABS_TTS_ENDPOINT"
+      - name: Report APK size
+        run: du -h build/app/outputs/flutter-apk/app-release.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
