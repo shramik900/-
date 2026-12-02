@@ -24,11 +24,12 @@ class Question {
   final String hint;
   final String difficulty;
   final String visualType;
+  final String sourceLabel;
   final List<int> answerIndices;
   final List<int> answerOrder;
   final List<MatchingPair> pairs;
   final List<int> rightOrder;
-  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.hint = 'Вспомни изученное правило и внимательно сравни варианты.', this.difficulty = 'Средний', this.visualType = '', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const []});
+  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.hint = 'Вспомни изученное правило и внимательно сравни варианты.', this.difficulty = 'Средний', this.visualType = '', this.sourceLabel = 'Авторское задание', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const []});
   List<int> get correctIndices => answerIndices.isEmpty ? [answer] : answerIndices;
 }
 
@@ -54,7 +55,7 @@ class Ticket {
       }
       final item = raw as Map<String, dynamic>;
       final answers = item['answers'] == null ? <int>[] : List<int>.from(item['answers'] as List);
-      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: _normalizeTaskType((item['taskType'] as String?) ?? 'single_choice'), hint: (item['hint'] as String?) ?? 'Вспомни изученное правило и внимательно сравни варианты.', difficulty: (item['difficulty'] as String?) ?? 'Средний', visualType: (item['visualType'] as String?) ?? '', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List));
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: _normalizeTaskType((item['taskType'] as String?) ?? 'single_choice'), hint: (item['hint'] as String?) ?? 'Вспомни изученное правило и внимательно сравни варианты.', difficulty: (item['difficulty'] as String?) ?? 'Средний', visualType: (item['visualType'] as String?) ?? '', sourceLabel: (item['sourceLabel'] as String?) ?? 'Авторское задание', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List));
     }).toList();
     final source = json['source'] as Map<String, dynamic>?;
     return Ticket(
@@ -480,6 +481,7 @@ class _QuizPageState extends State<QuizPage> {
                   children: [
                     Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEAF2FB), borderRadius: BorderRadius.circular(20)), child: Text(q.difficulty, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF2878D0)))),
                     const SizedBox(height: 10),
+                    if (q.sourceLabel != 'Авторское задание') Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(q.sourceLabel, style: const TextStyle(fontSize: 11, color: Color(0xFF718096), fontWeight: FontWeight.w700))),
                     Text(
                       q.text,
                       style: const TextStyle(
