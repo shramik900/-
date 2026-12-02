@@ -175,7 +175,7 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _start(Ticket ticket) async {
     final result = await Navigator.push<TicketResult>(context, MaterialPageRoute(builder: (_) => QuizPage(ticket: ticket)));
-    if (result == null) return;
+    if (result == null || ticket.number < 0) return;
     final p = await SharedPreferences.getInstance();
     final old = ticketResults[ticket.number];
     final oldStars = old?['stars'] as int? ?? 0;
