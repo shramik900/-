@@ -629,13 +629,16 @@ class _QuizPageState extends State<QuizPage> {
       'russia_tatarstan': 'Россия и Республика Татарстан',
       'air_experiment': 'Опыт с воздухом',
       'plant_parts': 'Строение растения',
+      'water_cycle': 'Круговорот воды в природе',
       'weather_tools': 'Приборы метеоролога',
       'food_chain': 'Пищевая цепь',
       'seed_dispersal': 'Распространение семян',
       'space_objects': 'Небесные тела',
       'compass': 'Ориентирование по компасу',
     }[q.visualType] ?? 'Иллюстрация к заданию';
-    final rows = q.visualType == 'map_legend'
+    final rows = q.visualType == 'water_cycle'
+        ? const [(Icons.water_drop, 'Испарение', 'Вода превращается в пар'), (Icons.cloud, 'Облака', 'Пар охлаждается'), (Icons.air, 'Ветер', 'Перемещает облака'), (Icons.umbrella, 'Осадки', 'Дождь или снег')]
+        : q.visualType == 'map_legend'
         ? const [(Icons.water, 'Водоём', 'Синий цвет'), (Icons.terrain, 'Высоты', 'Коричневый цвет'), (Icons.forest, 'Растительность', 'Зелёный цвет')]
         : q.visualType == 'world_map'
             ? const [(Icons.public, 'Евразия', 'Самый большой материк'), (Icons.public, 'Африка', 'Пересекается экватором'), (Icons.public, 'Америка', 'Северная и Южная'), (Icons.landscape, 'Австралия', 'Материк и страна')]
