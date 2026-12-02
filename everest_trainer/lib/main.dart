@@ -325,7 +325,7 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   void _answer() {
-    if (selected.isEmpty || checked) return;
+    if ((q.taskType == 'ordering' ? orderedSelected.isEmpty : selected.isEmpty) || checked) return;
     setState(() {
       checked = true;
       final correct = q.taskType == 'ordering' ? _isOrderCorrect() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
@@ -491,8 +491,8 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Widget _optionTile(int optionIndex) {
-    final isSelected = selected.contains(optionIndex);
-    final isCorrect = checked && q.correctIndices.contains(optionIndex);
+    final isSelected = q.taskType == 'ordering' ? orderedSelected.contains(optionIndex) : selected.contains(optionIndex);
+    final isCorrect = checked && q.taskType != 'ordering' && q.correctIndices.contains(optionIndex);
     final isWrong = checked && isSelected && !isCorrect;
     final Color tileColor = isCorrect
         ? const Color(0xFFE2F7EA)
