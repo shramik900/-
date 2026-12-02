@@ -22,11 +22,13 @@ class Question {
   final String explanation;
   final String taskType;
   final String hint;
+  final String difficulty;
+  final String visualType;
   final List<int> answerIndices;
   final List<int> answerOrder;
   final List<MatchingPair> pairs;
   final List<int> rightOrder;
-  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.hint = 'Вспомни изученное правило и внимательно сравни варианты.', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const []});
+  const Question(this.text, this.options, this.answer, this.explanation, {this.taskType = 'single_choice', this.hint = 'Вспомни изученное правило и внимательно сравни варианты.', this.difficulty = 'Средний', this.visualType = '', this.answerIndices = const [], this.answerOrder = const [], this.pairs = const [], this.rightOrder = const []});
   List<int> get correctIndices => answerIndices.isEmpty ? [answer] : answerIndices;
 }
 
@@ -52,7 +54,7 @@ class Ticket {
       }
       final item = raw as Map<String, dynamic>;
       final answers = item['answers'] == null ? <int>[] : List<int>.from(item['answers'] as List);
-      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: _normalizeTaskType((item['taskType'] as String?) ?? 'single_choice'), hint: (item['hint'] as String?) ?? 'Вспомни изученное правило и внимательно сравни варианты.', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List));
+      return Question(item['text'] as String, List<String>.from(item['options'] as List), (item['answer'] as int?) ?? (answers.isNotEmpty ? answers.first : 0), item['explanation'] as String, taskType: _normalizeTaskType((item['taskType'] as String?) ?? 'single_choice'), hint: (item['hint'] as String?) ?? 'Вспомни изученное правило и внимательно сравни варианты.', difficulty: (item['difficulty'] as String?) ?? 'Средний', visualType: (item['visualType'] as String?) ?? '', answerIndices: answers, answerOrder: item['answerOrder'] == null ? const [] : List<int>.from(item['answerOrder'] as List), pairs: item['pairs'] == null ? const [] : (item['pairs'] as List).map((pair) => MatchingPair(pair['left'] as String, pair['right'] as String)).toList(), rightOrder: item['rightOrder'] == null ? const [] : List<int>.from(item['rightOrder'] as List));
     }).toList();
     final source = json['source'] as Map<String, dynamic>?;
     return Ticket(
@@ -476,6 +478,8 @@ class _QuizPageState extends State<QuizPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEAF2FB), borderRadius: BorderRadius.circular(20)), child: Text(q.difficulty, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF2878D0)))),
+                    const SizedBox(height: 10),
                     Text(
                       q.text,
                       style: const TextStyle(
@@ -485,6 +489,7 @@ class _QuizPageState extends State<QuizPage> {
                         color: Color(0xFF17365D),
                       ),
                     ),
+                    if (q.visualType.isNotEmpty) _visualAid(),
                     const SizedBox(height: 12),
                     Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(
                       onPressed: _isSpeaking ? _stopSpeaking : _speakQuestion,
@@ -538,6 +543,39 @@ class _QuizPageState extends State<QuizPage> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _visualAid() {
+    final rows = q.visualType == 'map_legend'
+        ? const [
+            (Icons.water, 'Синий — водоёмы'),
+            (Icons.terrain, 'Коричневый — горы и высоты'),
+            (Icons.forest, 'Зелёный — низменности и растительность'),
+          ]
+        : q.visualType == 'world_map'
+            ? const [
+                (Icons.public, 'Евразия'),
+                (Icons.public, 'Африка'),
+                (Icons.public, 'Северная и Южная Америка'),
+                (Icons.public, 'Австралия и Антарктида'),
+              ]
+            : const [
+                (Icons.public, 'Россия'),
+                (Icons.arrow_downward, 'Приволжский федеральный округ'),
+                (Icons.location_on, 'Республика Татарстан'),
+              ];
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 14, bottom: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: const Color(0xFFF1F7FF), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFD9E8FA))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [const Icon(Icons.map_outlined, color: Color(0xFF2878D0)), const SizedBox(width: 8), Text(q.visualType == 'map_legend' ? 'Условные обозначения карты' : q.visualType == 'world_map' ? 'Схема материков' : 'Где находится Татарстан?', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF17365D)))]),
+        const SizedBox(height: 10),
+        ...rows.map((row) => Padding(padding: const EdgeInsets.only(bottom: 7), child: Row(children: [Icon(row.$1, size: 19, color: const Color(0xFF2878D0)), const SizedBox(width: 9), Expanded(child: Text(row.$2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)))]))),
+        const Text('Справочная схема, не в масштабе.', style: TextStyle(fontSize: 10, color: Color(0xFF718096))),
+      ]),
     );
   }
 
