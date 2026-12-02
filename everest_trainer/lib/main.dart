@@ -549,31 +549,44 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Widget _visualAid() {
+    final title = {
+      'map_legend': 'Условные обозначения карты',
+      'world_map': 'Схема материков',
+      'russia_tatarstan': 'Россия и Республика Татарстан',
+      'air_experiment': 'Опыт с воздухом',
+      'plant_parts': 'Части растения',
+      'weather_tools': 'Приборы метеоролога',
+      'food_chain': 'Пищевая цепь',
+      'seed_dispersal': 'Как распространяются семена',
+      'space_objects': 'Небесные тела',
+      'compass': 'Ориентирование по компасу',
+    }[q.visualType] ?? 'Схема к заданию';
     final rows = q.visualType == 'map_legend'
-        ? const [
-            (Icons.water, 'Синий — водоёмы'),
-            (Icons.terrain, 'Коричневый — горы и высоты'),
-            (Icons.forest, 'Зелёный — низменности и растительность'),
-          ]
+        ? const [(Icons.water, 'Синий — водоёмы'), (Icons.terrain, 'Коричневый — горы и высоты'), (Icons.forest, 'Зелёный — низменности и растительность')]
         : q.visualType == 'world_map'
-            ? const [
-                (Icons.public, 'Евразия'),
-                (Icons.public, 'Африка'),
-                (Icons.public, 'Северная и Южная Америка'),
-                (Icons.public, 'Австралия и Антарктида'),
-              ]
-            : const [
-                (Icons.public, 'Россия'),
-                (Icons.arrow_downward, 'Приволжский федеральный округ'),
-                (Icons.location_on, 'Республика Татарстан'),
-              ];
+            ? const [(Icons.public, 'Евразия'), (Icons.public, 'Африка'), (Icons.public, 'Северная и Южная Америка'), (Icons.public, 'Австралия и Антарктида')]
+            : q.visualType == 'russia_tatarstan'
+                ? const [(Icons.public, 'Россия'), (Icons.arrow_downward, 'Приволжский федеральный округ'), (Icons.location_on, 'Республика Татарстан')]
+                : q.visualType == 'air_experiment'
+                    ? const [(Icons.thermostat, 'Нагревание: воздух расширяется'), (Icons.ac_unit, 'Охлаждение: воздух сжимается'), (Icons.air, 'Изменение объёма воздуха двигает шарик')]
+                    : q.visualType == 'plant_parts'
+                        ? const [(Icons.eco, 'Лист — образует питательные вещества'), (Icons.grass, 'Корень — поглощает воду'), (Icons.account_tree, 'Стебель — проводит вещества'), (Icons.local_florist, 'Цветок — участвует в размножении')]
+                        : q.visualType == 'weather_tools'
+                            ? const [(Icons.thermostat, 'Термометр — температура'), (Icons.speed, 'Барометр — давление'), (Icons.air, 'Флюгер — направление ветра'), (Icons.water_drop, 'Осадкомер — осадки')]
+                            : q.visualType == 'food_chain'
+                                ? const [(Icons.grass, 'Растение'), (Icons.bug_report, 'Растительноядное животное'), (Icons.flutter_dash, 'Птица'), (Icons.pets, 'Хищник')]
+                                : q.visualType == 'seed_dispersal'
+                                    ? const [(Icons.air, 'Ветер'), (Icons.pets, 'Животные'), (Icons.spa, 'Саморассеивание'), (Icons.water, 'Вода')]
+                                    : q.visualType == 'space_objects'
+                                        ? const [(Icons.public, 'Планета'), (Icons.star, 'Звезда'), (Icons.star_border, 'Созвездие'), (Icons.nightlight_round, 'Луна')]
+                                        : const [(Icons.explore, 'Компас помогает определить стороны горизонта'), (Icons.north, 'Север'), (Icons.south, 'Юг'), (Icons.west, 'Запад и восток')];
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 14, bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: const Color(0xFFF1F7FF), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFD9E8FA))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [const Icon(Icons.map_outlined, color: Color(0xFF2878D0)), const SizedBox(width: 8), Text(q.visualType == 'map_legend' ? 'Условные обозначения карты' : q.visualType == 'world_map' ? 'Схема материков' : 'Где находится Татарстан?', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF17365D)))]),
+        Row(children: [const Icon(Icons.auto_awesome_mosaic_outlined, color: Color(0xFF2878D0)), const SizedBox(width: 8), Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF17365D))))]),
         if (q.visualType == 'russia_tatarstan') SizedBox(height: 130, width: double.infinity, child: CustomPaint(painter: _RussiaTatarstanPainter())),
         const SizedBox(height: 10),
         ...rows.map((row) => Padding(padding: const EdgeInsets.only(bottom: 7), child: Row(children: [Icon(row.$1, size: 19, color: const Color(0xFF2878D0)), const SizedBox(width: 9), Expanded(child: Text(row.$2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)))]))),
