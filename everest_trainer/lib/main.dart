@@ -643,7 +643,9 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Widget _visualAid() {
-    if (q.visualType == 'plant_parts') return _plantDiagram();
+    // The old plant diagram occupied too much vertical space and pushed answer choices below the fold.
+    // Keep the question and its answer choices visible without this oversized illustration.
+    if (q.visualType == 'plant_parts') return const SizedBox.shrink();
     if (q.visualType == 'food_chain') return _foodChainDiagram();
     final title = {
       'map_legend': 'Условные обозначения карты',
