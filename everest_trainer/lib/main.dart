@@ -350,6 +350,7 @@ class _QuizPageState extends State<QuizPage> {
   int? selectedLeftPair;
   final Map<int, int> matchingSelected = <int, int>{};
   final List<int> selectedPuzzleParts = <int>[];
+  final TextEditingController _rebusController = TextEditingController();
   bool checked = false;
   bool hintVisible = false;
   bool finished = false;
@@ -406,6 +407,7 @@ class _QuizPageState extends State<QuizPage> {
   void dispose() {
     _tts.stop();
     _audioPlayer.dispose();
+    _rebusController.dispose();
     super.dispose();
   }
 
@@ -414,7 +416,7 @@ class _QuizPageState extends State<QuizPage> {
       : q.taskType == 'matching'
           ? matchingSelected.length == q.pairs.length
           : q.taskType == 'rebus' && q.puzzleAnswer.isNotEmpty
-              ? selectedPuzzleParts.length == q.puzzleItems.length
+              ? _rebusController.text.trim().isNotEmpty
               : q.taskType == 'multi_select'
                   ? selected.length == q.correctIndices.length
                   : selected.isNotEmpty;
@@ -442,6 +444,7 @@ class _QuizPageState extends State<QuizPage> {
       selectedLeftPair = null;
       matchingSelected.clear();
       selectedPuzzleParts.clear();
+      _rebusController.clear();
       checked = false;
     });
   }
@@ -715,29 +718,53 @@ class _QuizPageState extends State<QuizPage> {
 
   Widget _rebusBoard() {
     if (q.puzzleItems.isEmpty) return const SizedBox.shrink();
-    final builtWord = selectedPuzzleParts.map((i) => (q.puzzleValues.length == q.puzzleItems.length ? q.puzzleValues[i] : q.puzzleItems[i])).join();
+    final builtWord = _rebusController.text;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: const Color(0xFFFFF8E7), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFF0D99B))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Row(children: [Icon(Icons.extension_rounded, color: Color(0xFF9B651C)), SizedBox(width: 8), Expanded(child: Text('Собери слово из элементов ребуса', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF805A16))))]),
-        const SizedBox(height: 12),
-        Container(width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE8D7A8))), child: Text(builtWord.isEmpty ? 'Нажимай на фрагменты в правильном порядке' : builtWord, textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, letterSpacing: 2, fontWeight: FontWeight.w900, color: Color(0xFF5D4A25)))),
+        const Row(children: [Icon(Icons.extension_rounded, color: Color(0xFF9B651C)), SizedBox(width: 8), Expanded(child: Text('Черновик: собери или впиши слово', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF805A16))))]),
+        const SizedBox(height: 8),
+        const Text('Нажимай фрагменты или напечатай ответ. До кнопки «Ответить» можно исправлять буквы.', style: TextStyle(fontSize: 12, color: Color(0xFF805A16))),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _rebusController,
+          enabled: !checked,
+          textCapitalization: TextCapitalization.characters,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            hintText: 'Твой вариант слова',
+            filled: true,
+            fillColor: Colors.white,
+            prefixIcon: const Icon(Icons.edit_rounded, color: Color(0xFF9B651C)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8D7A8))),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8D7A8))),
+          ),
+          style: const TextStyle(fontSize: 22, letterSpacing: 1.5, fontWeight: FontWeight.w900, color: Color(0xFF5D4A25)),
+        ),
         const SizedBox(height: 12),
         Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: List.generate(q.puzzleItems.length, (i) {
           final isUsed = selectedPuzzleParts.contains(i);
           return InkWell(
-            onTap: checked ? null : () => setState(() { if (isUsed) { selectedPuzzleParts.remove(i); } else { selectedPuzzleParts.add(i); } }),
+            onTap: checked ? null : () => setState(() {
+              if (isUsed) {
+                selectedPuzzleParts.remove(i);
+              } else {
+                selectedPuzzleParts.add(i);
+              }
+              _rebusController.text = selectedPuzzleParts.map((part) => (q.puzzleValues.length == q.puzzleItems.length ? q.puzzleValues[part] : q.puzzleItems[part])).join();
+              _rebusController.selection = TextSelection.collapsed(offset: _rebusController.text.length);
+            }),
             borderRadius: BorderRadius.circular(13),
             child: AnimatedContainer(duration: const Duration(milliseconds: 160), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(color: isUsed ? const Color(0xFFFFE7A8) : Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: isUsed ? const Color(0xFFC18A24) : const Color(0xFFE8D7A8), width: isUsed ? 2 : 1)), child: Text(q.puzzleItems[i], style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF5D4A25)))),
           );
         })),
         const SizedBox(height: 8),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('Собрано фрагментов: ${selectedPuzzleParts.length}', style: const TextStyle(fontSize: 12, color: Color(0xFF805A16))),
-          TextButton.icon(onPressed: selectedPuzzleParts.isEmpty || checked ? null : () => setState(() => selectedPuzzleParts.clear()), icon: const Icon(Icons.refresh), label: const Text('Сбросить')),
+          Text('Выбрано фрагментов: ${selectedPuzzleParts.length}', style: const TextStyle(fontSize: 12, color: Color(0xFF805A16))),
+          TextButton.icon(onPressed: (selectedPuzzleParts.isEmpty && _rebusController.text.isEmpty) || checked ? null : () => setState(() { selectedPuzzleParts.clear(); _rebusController.clear(); }), icon: const Icon(Icons.refresh), label: const Text('Очистить')),
         ]),
       ]),
     );
@@ -830,7 +857,7 @@ class _QuizPageState extends State<QuizPage> {
 
   bool _isMatchingCorrect() => matchingSelected.length == q.pairs.length && List.generate(q.pairs.length, (i) => matchingSelected[i] == i).every((v) => v);
 
-  bool _isCurrentAnswerCorrect() => q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : q.taskType == 'rebus' && q.puzzleAnswer.isNotEmpty ? selectedPuzzleParts.map((i) => (q.puzzleValues.length == q.puzzleItems.length ? q.puzzleValues[i] : q.puzzleItems[i])).join().toUpperCase() == q.puzzleAnswer.toUpperCase() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
+  bool _isCurrentAnswerCorrect() => q.taskType == 'ordering' ? _isOrderCorrect() : q.taskType == 'matching' ? _isMatchingCorrect() : q.taskType == 'rebus' && q.puzzleAnswer.isNotEmpty ? _rebusController.text.replaceAll(RegExp(r'\\s+'), '').toUpperCase() == q.puzzleAnswer.replaceAll(RegExp(r'\\s+'), '').toUpperCase() : selected.length == q.correctIndices.length && selected.containsAll(q.correctIndices);
 
   Widget _optionTile(int optionIndex) {
     final isSelected = q.taskType == 'ordering' ? orderedSelected.contains(optionIndex) : selected.contains(optionIndex);
