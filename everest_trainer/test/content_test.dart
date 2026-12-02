@@ -33,8 +33,9 @@ void main() {
           expect(pair.right, isNotEmpty);
         }
       } else {
-        expect(question.options, hasLength(4));
-        expect(question.options.toSet(), hasLength(4));
+        final expectedOptions = question.taskType == 'true_false' ? 2 : 4;
+        expect(question.options, hasLength(expectedOptions));
+        expect(question.options.toSet(), hasLength(expectedOptions));
         expect(question.correctIndices, isNotEmpty);
         for (final answer in question.correctIndices) {
           expect(answer, inInclusiveRange(0, question.options.length - 1));
@@ -79,7 +80,7 @@ void main() {
     });
   }
 
-  test('ticket 1 contains 20 valid questions', () {
+  test('ticket 2 exercises new task formats', () async {\n    final ticket = await loadTicket('content/ticket_02.json');\n    expect(ticket.questions.any((q) => q.taskType == 'odd_one_out'), isTrue);\n    expect(ticket.questions.any((q) => q.taskType == 'true_false' && q.options.length == 2), isTrue);\n    expect(ticket.questions.any((q) => q.taskType == 'who_am_i'), isTrue);\n    for (final question in ticket.questions) {\n      expect(question.hint, isNotEmpty);\n    }\n  });\n\n  test('ticket 1 contains 20 valid questions', () {
     expect(questions, hasLength(20));
     for (final question in questions) {
       expect(question.text, isNotEmpty);
