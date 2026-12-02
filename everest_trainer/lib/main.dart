@@ -321,6 +321,7 @@ class _QuizPageState extends State<QuizPage> {
   final List<int> orderedSelected = <int>[];
   int? selectedLeftPair;
   final Map<int, int> matchingSelected = <int, int>{};
+  final Set<int> selectedPuzzleParts = <int>{};
   bool checked = false;
   bool hintVisible = false;
   bool finished = false;
@@ -410,6 +411,7 @@ class _QuizPageState extends State<QuizPage> {
       orderedSelected.clear();
       selectedLeftPair = null;
       matchingSelected.clear();
+      selectedPuzzleParts.clear();
       checked = false;
     });
   }
@@ -572,46 +574,63 @@ class _QuizPageState extends State<QuizPage> {
   Widget _visualAid() {
     final title = {
       'map_legend': 'Условные обозначения карты',
-      'world_map': 'Схема материков',
+      'world_map': 'Материки Земли',
       'russia_tatarstan': 'Россия и Республика Татарстан',
       'air_experiment': 'Опыт с воздухом',
-      'plant_parts': 'Части растения',
+      'plant_parts': 'Строение растения',
       'weather_tools': 'Приборы метеоролога',
       'food_chain': 'Пищевая цепь',
-      'seed_dispersal': 'Как распространяются семена',
+      'seed_dispersal': 'Распространение семян',
       'space_objects': 'Небесные тела',
       'compass': 'Ориентирование по компасу',
-    }[q.visualType] ?? 'Схема к заданию';
+    }[q.visualType] ?? 'Иллюстрация к заданию';
     final rows = q.visualType == 'map_legend'
-        ? const [(Icons.water, 'Синий — водоёмы'), (Icons.terrain, 'Коричневый — горы и высоты'), (Icons.forest, 'Зелёный — низменности и растительность')]
+        ? const [(Icons.water, 'Водоём', 'Синий цвет'), (Icons.terrain, 'Высоты', 'Коричневый цвет'), (Icons.forest, 'Растительность', 'Зелёный цвет')]
         : q.visualType == 'world_map'
-            ? const [(Icons.public, 'Евразия'), (Icons.public, 'Африка'), (Icons.public, 'Северная и Южная Америка'), (Icons.public, 'Австралия и Антарктида')]
+            ? const [(Icons.public, 'Евразия', 'Самый большой материк'), (Icons.public, 'Африка', 'Пересекается экватором'), (Icons.public, 'Америка', 'Северная и Южная'), (Icons.landscape, 'Австралия', 'Материк и страна')]
             : q.visualType == 'russia_tatarstan'
-                ? const [(Icons.public, 'Россия'), (Icons.arrow_downward, 'Приволжский федеральный округ'), (Icons.location_on, 'Республика Татарстан')]
+                ? const [(Icons.public, 'Россия', 'Страна'), (Icons.location_on, 'Татарстан', 'Республика в России')]
                 : q.visualType == 'air_experiment'
-                    ? const [(Icons.thermostat, 'Нагревание: воздух расширяется'), (Icons.ac_unit, 'Охлаждение: воздух сжимается'), (Icons.air, 'Изменение объёма воздуха двигает шарик')]
+                    ? const [(Icons.thermostat, 'Нагревание', 'Воздух расширяется'), (Icons.ac_unit, 'Охлаждение', 'Воздух сжимается'), (Icons.air, 'Движение', 'Меняется объём воздуха')]
                     : q.visualType == 'plant_parts'
-                        ? const [(Icons.eco, 'Лист — образует питательные вещества'), (Icons.grass, 'Корень — поглощает воду'), (Icons.account_tree, 'Стебель — проводит вещества'), (Icons.local_florist, 'Цветок — участвует в размножении')]
+                        ? const [(Icons.eco, 'Лист', 'Образует питательные вещества'), (Icons.grass, 'Корень', 'Поглощает воду'), (Icons.account_tree, 'Стебель', 'Проводит вещества'), (Icons.local_florist, 'Цветок', 'Участвует в размножении')]
                         : q.visualType == 'weather_tools'
-                            ? const [(Icons.thermostat, 'Термометр — температура'), (Icons.speed, 'Барометр — давление'), (Icons.air, 'Флюгер — направление ветра'), (Icons.water_drop, 'Осадкомер — осадки')]
+                            ? const [(Icons.thermostat, 'Термометр', 'Температура'), (Icons.speed, 'Барометр', 'Давление'), (Icons.air, 'Флюгер', 'Направление ветра'), (Icons.water_drop, 'Осадкомер', 'Количество осадков')]
                             : q.visualType == 'food_chain'
-                                ? const [(Icons.grass, 'Растение'), (Icons.bug_report, 'Растительноядное животное'), (Icons.flutter_dash, 'Птица'), (Icons.pets, 'Хищник')]
+                                ? const [(Icons.grass, 'Растение', 'Производитель'), (Icons.bug_report, 'Гусеница', 'Растительноядное'), (Icons.flutter_dash, 'Птица', 'Питается гусеницей'), (Icons.pets, 'Хищник', 'Охотится на птиц')]
                                 : q.visualType == 'seed_dispersal'
-                                    ? const [(Icons.air, 'Ветер'), (Icons.pets, 'Животные'), (Icons.spa, 'Саморассеивание'), (Icons.water, 'Вода')]
+                                    ? const [(Icons.air, 'Ветер', 'Лёгкие семена'), (Icons.pets, 'Животные', 'Колючки и плоды'), (Icons.spa, 'Саморассеивание', 'Стручки и коробочки'), (Icons.water, 'Вода', 'Плавучие плоды')]
                                     : q.visualType == 'space_objects'
-                                        ? const [(Icons.public, 'Планета'), (Icons.star, 'Звезда'), (Icons.star_border, 'Созвездие'), (Icons.nightlight_round, 'Луна')]
-                                        : const [(Icons.explore, 'Компас помогает определить стороны горизонта'), (Icons.north, 'Север'), (Icons.south, 'Юг'), (Icons.west, 'Запад и восток')];
+                                        ? const [(Icons.public, 'Планета', 'Вращается вокруг звезды'), (Icons.wb_sunny, 'Звезда', 'Излучает свет'), (Icons.star, 'Созвездие', 'Узор из звёзд'), (Icons.nightlight_round, 'Луна', 'Спутник Земли')]
+                                        : const [(Icons.explore, 'Компас', 'Помогает найти стороны горизонта'), (Icons.north, 'Север', 'Вверх на карте обычно'), (Icons.south, 'Юг', 'Противоположен северу'), (Icons.compare_arrows, 'Восток / запад', 'Направления по сторонам')];
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 14, bottom: 8),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: const Color(0xFFF1F7FF), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFD9E8FA))),
+      decoration: BoxDecoration(color: const Color(0xFFF1F7FF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFD9E8FA))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [const Icon(Icons.auto_awesome_mosaic_outlined, color: Color(0xFF2878D0)), const SizedBox(width: 8), Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF17365D))))]),
+        Row(children: [const Icon(Icons.auto_awesome_mosaic_outlined, color: Color(0xFF2878D0)), const SizedBox(width: 8), Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF17365D))))]),
         if (q.visualType == 'russia_tatarstan') SizedBox(height: 130, width: double.infinity, child: CustomPaint(painter: _RussiaTatarstanPainter())),
         const SizedBox(height: 10),
-        ...rows.map((row) => Padding(padding: const EdgeInsets.only(bottom: 7), child: Row(children: [Icon(row.$1, size: 19, color: const Color(0xFF2878D0)), const SizedBox(width: 9), Expanded(child: Text(row.$2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)))]))),
-        const Text('Справочная схема, не в масштабе.', style: TextStyle(fontSize: 10, color: Color(0xFF718096))),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: rows.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: rows.length == 3 ? 3 : 2, crossAxisSpacing: 8, mainAxisSpacing: 8, childAspectRatio: rows.length == 3 ? 0.95 : 1.25),
+          itemBuilder: (context, i) => Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFE1EBF7))),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(rows[i].$1, size: 30, color: const Color(0xFF2878D0)),
+              const SizedBox(height: 5),
+              Text(rows[i].$2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF17365D))),
+              const SizedBox(height: 3),
+              Text(rows[i].$3, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, height: 1.15, color: Color(0xFF60758C))),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 7),
+        const Text('Рассмотри рисунок и используй признаки для решения задачи.', style: TextStyle(fontSize: 11, color: Color(0xFF718096))),
       ]),
     );
   }
@@ -623,15 +642,21 @@ class _QuizPageState extends State<QuizPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: const Color(0xFFFFF8E7), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFF0D99B))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Row(children: [Icon(Icons.extension_rounded, color: Color(0xFF9B651C)), SizedBox(width: 8), Text('Разгадай ребус', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF805A16)))]),
+        const Row(children: [Icon(Icons.extension_rounded, color: Color(0xFF9B651C)), SizedBox(width: 8), Text('Разбери ребус по частям', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF805A16)))]),
         const SizedBox(height: 12),
-        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 8, children: q.puzzleItems.map((part) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFE8D7A8))),
-          child: Text(part, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: Color(0xFF5D4A25))),
-        )).toList()),
-        const SizedBox(height: 8),
-        const Text('Соедини изображение и буквы, затем выбери получившееся слово.', style: TextStyle(fontSize: 12, color: Color(0xFF805A16))),
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 8, children: List.generate(q.puzzleItems.length, (i) => InkWell(
+          onTap: checked ? null : () => setState(() { if (selectedPuzzleParts.contains(i)) { selectedPuzzleParts.remove(i); } else { selectedPuzzleParts.add(i); } }),
+          borderRadius: BorderRadius.circular(13),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(color: selectedPuzzleParts.contains(i) ? const Color(0xFFFFE7A8) : Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: selectedPuzzleParts.contains(i) ? const Color(0xFFC18A24) : const Color(0xFFE8D7A8), width: selectedPuzzleParts.contains(i) ? 2 : 1)),
+            child: Text(q.puzzleItems[i], style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: Color(0xFF5D4A25))),
+          ),
+        ))),
+        const SizedBox(height: 9),
+        Text(selectedPuzzleParts.isEmpty ? 'Нажимай на элементы в том порядке, в котором их нужно прочитать.' : 'Выбрано элементов: ${selectedPuzzleParts.length}', style: const TextStyle(fontSize: 12, color: Color(0xFF805A16))),
+        Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: selectedPuzzleParts.isEmpty || checked ? null : () => setState(() => selectedPuzzleParts.clear()), icon: const Icon(Icons.refresh), label: const Text('Сбросить'))),
       ]),
     );
   }
