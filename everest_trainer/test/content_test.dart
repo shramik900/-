@@ -74,7 +74,7 @@ void main() {
             .replaceAll('ё', 'е')
             .replaceAll(RegExp(r'[^а-яa-z0-9]+'), ' ')
             .trim()
-            .replaceAll(RegExp(r'\\s+'), ' ');
+            .replaceAll(RegExp(r'\s+'), ' ');
         final location = 'ticket ${entry.key}, question ${question['id']}';
         expect(seen.containsKey(text), isFalse,
             reason: 'Duplicate question at $location; first seen at ${seen[text]}');
