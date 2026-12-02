@@ -470,8 +470,13 @@ class _QuizPageState extends State<QuizPage> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: _leave,
+    return PopScope(
+      canPop: finished,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop || finished) return;
+        final shouldExit = await _leave();
+        if (shouldExit && context.mounted) Navigator.of(context).pop();
+      },
       child: Scaffold(
         appBar: AppBar(
           title: Text(widget.ticket.title),
