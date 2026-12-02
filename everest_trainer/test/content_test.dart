@@ -21,6 +21,13 @@ void main() {
         expect(question.pairs.length, greaterThanOrEqualTo(2));
         expect(question.pairs.map((p) => p.left).toSet().length, question.pairs.length);
         expect(question.pairs.map((p) => p.right).toSet().length, question.pairs.length);
+        if (question.rightOrder.isNotEmpty) {
+          expect(question.rightOrder, hasLength(question.pairs.length));
+          expect(question.rightOrder.toSet(), hasLength(question.pairs.length));
+          for (final item in question.rightOrder) {
+            expect(item, inInclusiveRange(0, question.pairs.length - 1));
+          }
+        }
         for (final pair in question.pairs) {
           expect(pair.left, isNotEmpty);
           expect(pair.right, isNotEmpty);
