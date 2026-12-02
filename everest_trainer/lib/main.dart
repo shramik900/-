@@ -34,9 +34,15 @@ class Question {
 }
 
 String _normalizeTaskType(String value) {
-  final v = value.toLowerCase();
-  if (v == 'multi_select' || v == 'ordering' || v == 'matching' || v == 'odd_one_out' || v == 'true_false' || v == 'who_am_i') return v;
-  if (v.contains('лиш')) return 'odd_one_out';
+  final v = value.trim().toLowerCase().replaceAll('ё', 'е');
+  // Старые JSON-файлы содержат несколько вариантов названий одного типа.
+  // Приводим их к единому набору, который понимает экран заданий.
+  if (v == 'multi_select' || v.contains('несколько правиль') || v.contains('выбери все')) return 'multi_select';
+  if (v == 'ordering' || v.contains('поряд') || v.contains('последовательност')) return 'ordering';
+  if (v == 'matching' || v.contains('соедини пары') || v.contains('соответствие пар')) return 'matching';
+  if (v == 'odd_one_out' || v.contains('лиш')) return 'odd_one_out';
+  if (v == 'true_false' || v.contains('верно') || v.contains('неверно')) return 'true_false';
+  if (v == 'who_am_i' || v.contains('кто я') || v.contains('угадай по описанию')) return 'who_am_i';
   return 'single_choice';
 }
 
