@@ -33,7 +33,7 @@ class Question {
 String _normalizeTaskType(String value) {
   final v = value.toLowerCase();
   if (v == 'multi_select' || v == 'ordering' || v == 'matching' || v == 'odd_one_out' || v == 'true_false' || v == 'who_am_i') return v;
-  if (v.contains('лиш') || v.contains('классифика')) return 'odd_one_out';
+  if (v.contains('лиш')) return 'odd_one_out';
   return 'single_choice';
 }
 
