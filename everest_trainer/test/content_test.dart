@@ -79,8 +79,32 @@ void main() {
     });
   }
 
-  test('all authored tickets have unique question texts', () async {
+  test('ticket 1 contains 20 valid questions', () {
+    expect(questions, hasLength(20));
+    for (final question in questions) {
+      expect(question.text, isNotEmpty);
+      expect(question.options, hasLength(4));
+      expect(question.options.toSet(), hasLength(4));
+      expect(question.answer, inInclusiveRange(0, 3));
+      expect(question.explanation, isNotEmpty);
+    }
+  });
+
+  test('all 17 tickets have unique question texts', () async {
     final seen = <String, String>{};
+    for (var index = 0; index < questions.length; index++) {
+      final question = questions[index];
+      final text = question.text
+          .toLowerCase()
+          .replaceAll('ё', 'е')
+          .replaceAll(RegExp(r'[^а-яa-z0-9]+'), ' ')
+          .trim()
+          .replaceAll(RegExp(r'\s+'), ' ');
+      final location = 'ticket 1, question ${index + 1}';
+      expect(seen.containsKey(text), isFalse,
+          reason: 'Duplicate question at $location; first seen at ${seen[text]}');
+      seen[text] = location;
+    }
     for (final entry in assets.entries) {
       final json = jsonDecode(await rootBundle.loadString(entry.value)) as Map<String, dynamic>;
       final questions = json['questions'] as List<dynamic>;
