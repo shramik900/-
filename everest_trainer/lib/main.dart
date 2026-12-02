@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:math' show cos, sin;
+import 'dart:math' show atan2, cos, sin;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -621,8 +621,25 @@ class _QuizPageState extends State<QuizPage> {
     );
   }
 
+  Widget _foodChainDiagram() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 14, bottom: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: const Color(0xFFF1F7FF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFD9E8FA))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Схема пищевой сети из задания № 15', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF17365D))),
+        const SizedBox(height: 4),
+        const Text('Стрелки идут от пищи к тому, кто её ест.', style: TextStyle(fontSize: 12, color: Color(0xFF60758C))),
+        const SizedBox(height: 8),
+        SizedBox(height: 190, width: double.infinity, child: CustomPaint(painter: _FoodChainGraphPainter())),
+      ]),
+    );
+  }
+
   Widget _visualAid() {
     if (q.visualType == 'plant_parts') return _plantDiagram();
+    if (q.visualType == 'food_chain') return _foodChainDiagram();
     final title = {
       'map_legend': 'Условные обозначения карты',
       'world_map': 'Материки Земли',
@@ -1047,6 +1064,37 @@ class _PlantDiagramPainter extends CustomPainter {
     canvas.drawLine(Offset(10, ground), Offset(size.width - 10, ground), Paint()..color = const Color(0xFFB98A58)..strokeWidth = 2);
   }
   @override bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _FoodChainGraphPainter extends CustomPainter {
+  void _arrow(Canvas canvas, Offset start, Offset end) {
+    final paint = Paint()..color = const Color(0xFF4779A8)..strokeWidth = 2.5..strokeCap = StrokeCap.round;
+    canvas.drawLine(start, end, paint);
+    final angle = atan2(end.dy - start.dy, end.dx - start.dx);
+    final path = Path()
+      ..moveTo(end.dx, end.dy)
+      ..lineTo(end.dx - 10 * cos(angle - .48), end.dy - 10 * sin(angle - .48))
+      ..lineTo(end.dx - 10 * cos(angle + .48), end.dy - 10 * sin(angle + .48))
+      ..close();
+    canvas.drawPath(path, Paint()..color = const Color(0xFF4779A8));
+  }
+  @override void paint(Canvas canvas, Size size) {
+    Offset p(double x, double y) => Offset(size.width * x, size.height * y);
+    final n1=p(.12,.50), n2=p(.40,.24), n3=p(.40,.76), n4=p(.78,.24), n5=p(.78,.76);
+    _arrow(canvas, Offset(n1.dx+18,n1.dy-10), Offset(n2.dx-18,n2.dy+4));
+    _arrow(canvas, Offset(n1.dx+18,n1.dy+10), Offset(n3.dx-18,n3.dy-4));
+    _arrow(canvas, Offset(n2.dx+18,n2.dy), Offset(n4.dx-18,n4.dy));
+    _arrow(canvas, Offset(n2.dx+14,n2.dy+12), Offset(n5.dx-18,n5.dy-12));
+    _arrow(canvas, Offset(n3.dx+18,n3.dy), Offset(n5.dx-18,n5.dy));
+    for (var i=0;i<5;i++) {
+      final point=[n1,n2,n3,n4,n5][i];
+      final rect=Rect.fromCenter(center:point,width:38,height:38);
+      canvas.drawRRect(RRect.fromRectAndRadius(rect,const Radius.circular(9)),Paint()..color=const Color(0xFF2878D0));
+      final label=TextPainter(text:TextSpan(text:'${i+1}',style:const TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.w900)),textDirection:TextDirection.ltr)..layout();
+      label.paint(canvas,Offset(point.dx-label.width/2,point.dy-label.height/2));
+    }
+  }
+  @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
 
 class _RussiaTatarstanPainter extends CustomPainter {
