@@ -14,7 +14,7 @@ void main() {
     for (var i = 0; i < 60 && find.text('Начать тренировку').evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
+    // The home screen contains a repeating animation; do not wait for it to settle.
   }
 
   testWidgets('Главный экран показывает тренировочные билеты', (tester) async {
