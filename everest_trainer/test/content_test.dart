@@ -17,11 +17,21 @@ void main() {
     expect(ticket.questions, hasLength(20));
     for (final question in ticket.questions) {
       expect(question.text, isNotEmpty);
-      expect(question.options, hasLength(4));
-      expect(question.options.toSet(), hasLength(4));
-      expect(question.correctIndices, isNotEmpty);
-      for (final answer in question.correctIndices) {
-        expect(answer, inInclusiveRange(0, question.options.length - 1));
+      if (question.taskType == 'matching') {
+        expect(question.pairs.length, greaterThanOrEqualTo(2));
+        expect(question.pairs.map((p) => p.left).toSet().length, question.pairs.length);
+        expect(question.pairs.map((p) => p.right).toSet().length, question.pairs.length);
+        for (final pair in question.pairs) {
+          expect(pair.left, isNotEmpty);
+          expect(pair.right, isNotEmpty);
+        }
+      } else {
+        expect(question.options, hasLength(4));
+        expect(question.options.toSet(), hasLength(4));
+        expect(question.correctIndices, isNotEmpty);
+        for (final answer in question.correctIndices) {
+          expect(answer, inInclusiveRange(0, question.options.length - 1));
+        }
       }
       if (question.taskType == 'multi_select') expect(question.correctIndices.length, greaterThan(1));
       if (question.taskType == 'ordering') {
