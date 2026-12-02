@@ -17,6 +17,9 @@ void main() {
     expect(ticket.questions, hasLength(20));
     for (final question in ticket.questions) {
       expect(question.text, isNotEmpty);
+      expect(question.hint, isNotEmpty);
+      expect(question.difficulty, anyOf('Лёгкий', 'Средний', 'Олимпиадный'));
+      if (question.visualType.isNotEmpty) expect(question.visualType, anyOf('map_legend', 'world_map', 'russia_tatarstan'));
       if (question.taskType == 'matching') {
         expect(question.pairs.length, greaterThanOrEqualTo(2));
         expect(question.pairs.map((p) => p.left).toSet().length, question.pairs.length);
@@ -91,7 +94,7 @@ void main() {
     }
   });
 
-  test('all 17 tickets have unique question texts', () async {
+  test('existing tickets include visual and special task formats', () async {\n    final third = await loadTicket('content/ticket_03_logic.json');\n    final fourth = await loadTicket('content/ticket_04.json');\n    final fourteenth = await loadTicket('content/ticket_14_everest_reasoning.json');\n    final fifteenth = await loadTicket('content/ticket_15_everest_challenge.json');\n    expect(third.questions.any((q) => q.visualType == 'russia_tatarstan'), isTrue);\n    expect(fourth.questions.any((q) => q.visualType == 'map_legend'), isTrue);\n    expect(fourteenth.questions.any((q) => q.taskType == 'true_false'), isTrue);\n    expect(fifteenth.questions.any((q) => q.taskType == 'who_am_i'), isTrue);\n  });\n\n  test('all 17 tickets have unique question texts', () async {
     final seen = <String, String>{};
     for (var index = 0; index < questions.length; index++) {
       final question = questions[index];
