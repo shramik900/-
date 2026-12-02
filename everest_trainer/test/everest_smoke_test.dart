@@ -32,7 +32,7 @@ void main() {
     expect(find.text('20'), findsWidgets);
 
     final startButton = find.text('Начать тренировку').first;
-    await tester.ensureVisible(startButton);
+    await tester.scrollUntilVisible(startButton, 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(startButton);
     await tester.pump();
     for (var i = 0; i < 12; i++) {
